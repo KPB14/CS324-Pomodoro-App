@@ -158,8 +158,11 @@ function moveTask(id) {
         task.status = "inprogress";
     } else if (task.status === "inprogress") {
         task.status = "completed";
+        task.completedAt = new Date().toISOString();
+        task.focus = false;
     } else {
         task.status = "todo";
+        task.completedAt = null;
     }
 
     saveTasks();
