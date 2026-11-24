@@ -128,4 +128,36 @@ function sortByDueDate() {
           return dateA.localeCompare(dateB);
         }); 
     }
-    
+
+function selectTask(id) {
+    const task = tasks.find(t => t.id === id);
+
+    if (!task) {
+        throw new Error("Task not found.");
+    }
+
+    if (task.status === "completed") {
+        throw new Error("Cannot select a completed task.");
+    }
+
+    tasks.forEach(t => {
+        t.focus = false;
+    });
+
+    task.focus = true;
+    selectedTaskId = id;
+
+    return task;
+}
+
+function deselectTask() {
+    tasks.forEach(t => {
+        t.focus = false;
+    });
+
+    selectedTaskId = null;
+}
+
+function getSelectedTask() {
+    return tasks.find(t => t.id === selectedTaskId) || null;
+}
