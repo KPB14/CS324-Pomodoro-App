@@ -77,3 +77,36 @@ function deleteTask(id) {
 
     return true;
 }
+
+function completeTask(id) {
+    const task = tasks.find(t => t.id === id);
+
+    if (!task) {
+        throw new Error("Task not found.");
+    }
+
+    if (task.status !== "completed") {
+        task.status = "completed";
+        task.completedAt = new Date().toISOString();
+    }
+    
+    task.focus = false;
+
+    if(selectedTaskId === id) {
+        selectedTaskId = null;
+    }
+    return task;
+}
+
+function reopenTask(id) {
+    const task = tasks.find(t => t.id === id);
+
+    if (!task) {
+        throw new Error("Task not found.");
+    }
+
+    task.status = "todo";
+    task.completedAt = null;
+
+    return task;
+}
