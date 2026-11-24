@@ -110,3 +110,22 @@ function reopenTask(id) {
 
     return task;
 }
+
+function sortByPriority() {
+    const priorityOrder = { "High": 1, "Medium": 2, "Low": 3 };
+
+    return tasks
+        .filter(task => task.status !== "completed")
+        .sort((a, b) => priorityOrder[a.priority] - priorityOrder[b.priority]);
+}
+
+function sortByDueDate() {
+    return tasks
+        .filter(task => task.status !== "completed")
+        .sort((a, b) => {
+          const dateA = a.dueDate || "9999-12-31";
+          const dateB = b.dueDate || "9999-12-31";
+          return dateA.localeCompare(dateB);
+        }); 
+    }
+    
