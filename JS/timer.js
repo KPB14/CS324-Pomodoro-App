@@ -1,0 +1,43 @@
+let timerSettings = {
+    focus: 25,
+    shortBreak: 5,
+    longBreak: 15,
+    sessionsBeforeLongBreak: 4
+};
+
+let currentMode = "focus";
+let remainingTime = timerSettings.focus * 60; 
+let timerInterval = null;
+let timerStatus = "idle"; 
+let completedCycles = 0;
+let sessions = [];
+
+function formatTime(seconds) {
+    const minutes = Math.floor(seconds / 60);
+    const secondsLeft = seconds % 60;
+    return String(minutes).padStart(2, "0") + ":" + String(secondsLeft).padStart(2, "0");
+}
+
+function countdown() {
+    if (remainingTime > 0) {
+        remainingTime--;
+        console.log(formatTime(remainingTime));
+    }
+
+    if (remainingTime === 0) {
+    clearInterval(timerInterval);
+    timerInterval = null;
+    timerStatus = "idle";
+    console.log("Session completed!");
+    }
+}
+
+function startTimer() {
+    if (timerStatus !== "idle") {
+        return;
+    }
+
+    timerStatus = "running";
+    console.log(formatTime(remainingTime));
+    timerInterval = setInterval(countdown, 1000);
+}
