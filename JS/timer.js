@@ -29,6 +29,7 @@ function countdown() {
     timerInterval = null;
     timerStatus = "idle";
     console.log("Session completed!");
+    switchMode();
     }
 }
 
@@ -74,4 +75,21 @@ function stopTimer() {
 function resetTimer() {
     stopTimer();
     console.log("Timer reset!");
+}
+
+function switchMode() {
+    if (currentMode === "focus") {
+        completedCycles++;
+        if (completedCycles >= timerSettings.sessionsBeforeLongBreak) {
+            currentMode = "longBreak";
+            completedCycles = 0;
+        } else {
+            currentMode = "shortBreak";
+        }
+    } else {
+        currentMode = "focus";
+    }
+    remainingTime = timerSettings[currentMode] * 60;
+    console.log("Next Mode: " + currentMode);
+    console.log("Timer reset to: " + formatTime(remainingTime));
 }
