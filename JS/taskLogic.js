@@ -14,6 +14,7 @@ function createTask(title, description = "", priority = "Medium", dueDate = null
     if (!["Low", "Medium", "High"].includes(priority)) {
         throw new Error("Invalid priority. Must be 'Low', 'Medium', or 'High'.");
     }
+    dueDate = validateDueDate(dueDate);
 
     const newTask = {
         id: nextTaskId, 
@@ -49,6 +50,7 @@ function editTask(id, title, description, priority, dueDate) {
     if (!["Low", "Medium", "High"].includes(priority)) {
         throw new Error("Invalid priority. Must be 'Low', 'Medium', or 'High'.");
     }
+    dueDate = validateDueDate(dueDate);
 
     task.title = title;
     task.description = description;
@@ -160,4 +162,22 @@ function deselectTask() {
 
 function getSelectedTask() {
     return tasks.find(t => t.id === selectedTaskId) || null;
+}
+
+function validateDueDate(dueDate) {
+    if (dueDate === null || dueDate === "") {
+        return null;
+    }
+
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(dueDate)) {
+        throw new Error("Due date must be in YYYY-MM-DD format.");
+    }
+
+    const date = new Date(dueDate);
+
+    if (isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== dueDate) {
+        throw new Error("Invalid due date."); 
+    }
+
+    return dueDate;
 }
