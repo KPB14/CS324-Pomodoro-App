@@ -60,3 +60,18 @@ function resumeTimer() {
     console.log("Resuming timer at: " + formatTime(remainingTime));
     timerInterval = setInterval(countdown, 1000);
 }
+
+function stopTimer() {
+    const stoppedTime = formatTime(remainingTime);
+    clearInterval(timerInterval);
+    timerInterval = null;
+    timerStatus = "idle";
+    remainingTime = timerSettings[currentMode] * 60;
+    console.log("Timer stopped at " + stoppedTime);
+    console.log("Timer reset to: " + formatTime(remainingTime));
+}
+
+function resetTimer() {
+    stopTimer();
+    console.log("Timer reset!");
+}
