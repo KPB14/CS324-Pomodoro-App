@@ -41,3 +41,22 @@ function startTimer() {
     console.log(formatTime(remainingTime));
     timerInterval = setInterval(countdown, 1000);
 }
+
+function pauseTimer() {
+    if (timerStatus !== "running") {
+        return;
+    }
+    clearInterval(timerInterval);
+    timerInterval = null;
+    timerStatus = "paused";
+    console.log("Timer paused at: " + formatTime(remainingTime));
+}
+
+function resumeTimer() {
+    if (timerStatus !== "paused") {
+        return;
+    }
+    timerStatus = "running";
+    console.log("Resuming timer at: " + formatTime(remainingTime));
+    timerInterval = setInterval(countdown, 1000);
+}
