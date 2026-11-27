@@ -11,6 +11,7 @@ let timerInterval = null;
 let timerStatus = "idle"; 
 let completedCycles = 0;
 let sessions = [];
+let activeFocusSession = null;
 
 function formatTime(seconds) {
     const minutes = Math.floor(seconds / 60);
@@ -29,6 +30,7 @@ function countdown() {
     timerInterval = null;
     timerStatus = "idle";
     console.log("Session completed!");
+    recordSession();
     switchMode();
     }
 }
@@ -36,6 +38,15 @@ function countdown() {
 function startTimer() {
     if (timerStatus !== "idle") {
         return;
+    }
+
+    if (currentMode === "focus") {
+        activeFocusSession = {
+            taskId: selectedTaskId?.id ?? null, 
+            taskTitle: selectedTaskId?.title ?? null,
+            durationSeconds: remainingTime,
+            startedAt: new Date().toISOString(),
+        };
     }
 
     timerStatus = "running";
@@ -67,6 +78,7 @@ function stopTimer() {
     clearInterval(timerInterval);
     timerInterval = null;
     timerStatus = "idle";
+    activeFocusSession = null;
     remainingTime = timerSettings[currentMode] * 60;
     console.log("Timer stopped at " + stoppedTime);
     console.log("Timer reset to: " + formatTime(remainingTime));
@@ -93,6 +105,7 @@ function switchMode() {
     console.log("Next Mode: " + currentMode);
     console.log("Timer reset to: " + formatTime(remainingTime));
 }
+
 function updateTimerSettings(focus, shortBreak, longBreak) {
     if (timerStatus !== "idle") {
         throw new Error("stop the timer before changing settings.");
@@ -109,4 +122,18 @@ function updateTimerSettings(focus, shortBreak, longBreak) {
     console.log("Timer set to: " + formatTime(remainingTime));
 
     return timerSettings;
+}
+
+function recordSession() {
+    if (currentMode !== "focus" || activeFocusSession === null || remainingTime !== 0) {
+        return;
+    }
+
+    const completedSession = {
+        ...activeFocusSession,
+        completedAt: new Date().toISOString(),
+    };
+    sessions.push(completedSession);
+    activeFocusSession = null;
+    console.log("Focus session recorded!");
 }
