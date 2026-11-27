@@ -93,3 +93,20 @@ function switchMode() {
     console.log("Next Mode: " + currentMode);
     console.log("Timer reset to: " + formatTime(remainingTime));
 }
+function updateTimerSettings(focus, shortBreak, longBreak) {
+    if (timerStatus !== "idle") {
+        throw new Error("stop the timer before changing settings.");
+    }
+    if (!Number.isInteger(focus) || focus <= 0 || !Number.isInteger(shortBreak) || shortBreak <= 0 || !Number.isInteger(longBreak) || longBreak <= 0) {
+        throw new Error("Timer duration must be a positive whole numbers.");
+    }
+    timerSettings.focus = focus;
+    timerSettings.shortBreak = shortBreak;
+    timerSettings.longBreak = longBreak;
+
+    remainingTime = timerSettings[currentMode] * 60;
+    console.log("Timer settings updated!");
+    console.log("Timer set to: " + formatTime(remainingTime));
+
+    return timerSettings;
+}
