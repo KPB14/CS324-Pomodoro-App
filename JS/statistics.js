@@ -27,3 +27,31 @@ function formatFocusTime(totalSeconds) {
 function countCompletedTasks() {
     return tasks.filter(task => task.status === "completed" && isToday(task.completedAt)).length;
 }
+
+function calculateWeeklyProductivity() {
+    const weeklyData = [];
+    for (let i = 6; i >= 0; i--) {
+        const date = new Date();
+        date.setDate(date.getDate() - i);
+        const dailysessions = sessions.filter(session => new Date(session.completedAt).toDateString() === date.toDateString());
+        const totalSeconds = dailysessions.reduce((total, session) => total + session.durationSeconds, 0);
+        weeklyData.push({
+            date: date.toLocaleDateString(),
+            focusSeconds: totalSeconds,
+            focusMinutes: totalSeconds / 60,
+        });
+    }
+    return weeklyData;
+}
+
+function getStatistics() {
+    const totalFocusTime = calculateTotalFocusTime();
+    return {
+        completedSessions: countCompletedSessions(),
+        totalFocusSeconds: totalFocusTime,
+        totalFocusTime: formatFocusTime(totalFocusTime),
+        completedTasks: countCompletedTasks(),
+        weeklyProductivity: calculateWeeklyProductivity(),
+        hasHistory: sessions.length > 0 || tasks.some(task => task.status === "completed"),
+    };
+}
