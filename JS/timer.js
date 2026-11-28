@@ -1,4 +1,4 @@
-let timerSettings = {
+let timerSettings = JSON.parse(localStorage.getItem("timerSettings")) || {
     focus: 25,
     shortBreak: 5,
     longBreak: 15,
@@ -10,7 +10,7 @@ let remainingTime = timerSettings.focus * 60;
 let timerInterval = null;
 let timerStatus = "idle"; 
 let completedCycles = 0;
-let sessions = [];
+let sessions = JSON.parse(localStorage.getItem("sessions")) || [];
 let activeFocusSession = null;
 
 function formatTime(seconds) {
@@ -117,6 +117,8 @@ function updateTimerSettings(focus, shortBreak, longBreak) {
     timerSettings.shortBreak = shortBreak;
     timerSettings.longBreak = longBreak;
 
+    saveTimerSettings();
+
     remainingTime = timerSettings[currentMode] * 60;
     console.log("Timer settings updated!");
     console.log("Timer set to: " + formatTime(remainingTime));
@@ -134,6 +136,15 @@ function recordSession() {
         completedAt: new Date().toISOString(),
     };
     sessions.push(completedSession);
+    saveSessions();
     activeFocusSession = null;
     console.log("Focus session recorded!");
+}
+
+function saveTimerSettings() {
+    localStorage.setItem("timerSettings", JSON.stringify(timerSettings));
+}
+
+function saveSessions() {
+    localStorage.setItem("sessions", JSON.stringify(sessions));
 }
