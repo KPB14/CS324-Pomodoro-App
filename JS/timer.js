@@ -12,6 +12,8 @@ let timerStatus = "idle";
 let completedCycles = 0;
 let sessions = JSON.parse(localStorage.getItem("sessions")) || [];
 let activeFocusSession = null;
+let timerDeadline = null; 
+let pausedRemainingMs = null;
 
 function formatTime(seconds) {
     const minutes = Math.floor(seconds / 60);
@@ -20,18 +22,23 @@ function formatTime(seconds) {
 }
 
 function countdown() {
-    if (remainingTime > 0) {
-        remainingTime--;
+    if (timerStatus !== "running") {
+        return;
+    }
+    const previousTime = remainingTime; 
+    remainingTime = Math.max(0, Math.ceil((timerDeadline - Date.now()) / 1000));
+
+    if (remainingTime !== previousTime) {
         console.log(formatTime(remainingTime));
     }
-
     if (remainingTime === 0) {
-    clearInterval(timerInterval);
-    timerInterval = null;
-    timerStatus = "idle";
-    console.log("Session completed!");
-    recordSession();
-    switchMode();
+        clearInterval(timerInterval);
+        timerInterval = null;
+        timerDeadline = null;
+        timerStatus = "idle";
+        console.log("session completed!");
+        recordSession();
+        switchMode();
     }
 }
 
@@ -50,16 +57,24 @@ function startTimer() {
     }
 
     timerStatus = "running";
+    timerDeadline = Date.now() + remainingTime * 1000;
     console.log(formatTime(remainingTime));
-    timerInterval = setInterval(countdown, 1000);
+    timerInterval = setInterval(countdown, 200);
 }
 
 function pauseTimer() {
     if (timerStatus !== "running") {
         return;
     }
+
+    countdown();
+    if(timerStatus !== "running") {
+        return;
+    }
+    pausedRemainingMs = Math.max(0, timerDeadline - Date.now());
     clearInterval(timerInterval);
     timerInterval = null;
+    timerDeadline = null;
     timerStatus = "paused";
     console.log("Timer paused at: " + formatTime(remainingTime));
 }
@@ -68,15 +83,20 @@ function resumeTimer() {
     if (timerStatus !== "paused") {
         return;
     }
+
+    timerDeadline = Date.now() + pausedRemainingMs;
+    pausedRemainingMs = null;
     timerStatus = "running";
     console.log("Resuming timer at: " + formatTime(remainingTime));
-    timerInterval = setInterval(countdown, 1000);
+    timerInterval = setInterval(countdown, 200);
 }
 
 function stopTimer() {
     const stoppedTime = formatTime(remainingTime);
     clearInterval(timerInterval);
     timerInterval = null;
+    timerDeadline = null;
+    pausedRemainingMs = null;
     timerStatus = "idle";
     activeFocusSession = null;
     remainingTime = timerSettings[currentMode] * 60;
