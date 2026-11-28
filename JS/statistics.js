@@ -23,3 +23,7 @@ function formatFocusTime(totalSeconds) {
     const seconds = totalSeconds % 60;
     return hours + "h " + minutes + "m " + seconds + "s";
 }
+
+function countCompletedTasks() {
+    return tasks.filter(task => task.status === "completed" && isToday(task.completedAt)).length;
+}
