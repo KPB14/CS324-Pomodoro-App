@@ -1,3 +1,4 @@
+//loads previously saved data from LocalStorage
 const savedTaskData = JSON.parse(localStorage.getItem("tasks")) || {}; //stores all tasks
 
 let tasks = savedTaskData.tasks || []; //stores all tasks
@@ -6,6 +7,7 @@ let nextTaskId = savedTaskData.nextTaskId || 1; //assigns ID to each task
 
 let selectedTaskId = savedTaskData.selectedTaskId ?? null; //stores selected task 
 
+//saves tasks and focus selection to localStorage
 function saveTaskData() {
     const taskData = {
         tasks: tasks,
@@ -15,6 +17,7 @@ function saveTaskData() {
     localStorage.setItem("tasks", JSON.stringify(taskData));
 }
 
+//creates a new task based on user input 
 function createTask(title, description = "", priority = "Medium", dueDate = null) {
     title = title.trim(); 
 
@@ -47,6 +50,7 @@ function createTask(title, description = "", priority = "Medium", dueDate = null
     return newTask;
 }
 
+//find an existing task by ID and updates the information
 function editTask(id, title, description, priority, dueDate) {
     const task = tasks.find(t => t.id === id);
 
@@ -75,6 +79,7 @@ function editTask(id, title, description, priority, dueDate) {
     return task;
 }
 
+//deletes a task after getting confirmation from the user 
 function deleteTask(id) {
     const index = tasks.findIndex(t => t.id === id);
 
@@ -97,6 +102,7 @@ function deleteTask(id) {
     return true;
 }
 
+//marks a task as completed and the date it was completed
 function completeTask(id) {
     const task = tasks.find(t => t.id === id);
 
@@ -119,6 +125,7 @@ function completeTask(id) {
     return task;
 }
 
+//reopens a previously completed task and removed the completed date 
 function reopenTask(id) {
     const task = tasks.find(t => t.id === id);
 
@@ -134,6 +141,7 @@ function reopenTask(id) {
     return task;
 }
 
+//sorts incomplete tasks by priority from highest to lowest
 function sortByPriority() {
     const priorityOrder = { "High": 1, "Medium": 2, "Low": 3 };
 
@@ -142,6 +150,7 @@ function sortByPriority() {
         .sort((a, b) => priorityOrder[a.priority] - priorityOrder[b.priority]);
 }
 
+//sorts by the date its due, undated tasks come last
 function sortByDueDate() {
     return tasks
         .filter(task => task.status !== "completed")
@@ -152,6 +161,7 @@ function sortByDueDate() {
         }); 
     }
 
+    //selects a task to focus on and deselects the other ones
 function selectTask(id) {
     const task = tasks.find(t => t.id === id);
 
@@ -173,7 +183,7 @@ function selectTask(id) {
     saveTaskData();
     return task;
 }
-
+//clears the current focus task
 function deselectTask() {
     tasks.forEach(t => {
         t.focus = false;
@@ -182,10 +192,12 @@ function deselectTask() {
     selectedTaskId = null;
 }
 
+//returns the selected task or null if no task is selected
 function getSelectedTask() {
     return tasks.find(t => t.id === selectedTaskId) || null;
 }
 
+//checks that the dute date is valid and uses yyyy-mm-dd
 function validateDueDate(dueDate) {
     if (dueDate === null || dueDate === "") {
         return null;

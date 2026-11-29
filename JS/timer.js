@@ -1,3 +1,4 @@
+//loads timer settings or uses default duration
 let timerSettings = JSON.parse(localStorage.getItem("timerSettings")) || {
     focus: 25,
     shortBreak: 5,
@@ -15,12 +16,14 @@ let activeFocusSession = null;
 let timerDeadline = null; 
 let pausedRemainingMs = null;
 
+//converts remaining time from sections into mm:ss 
 function formatTime(seconds) {
     const minutes = Math.floor(seconds / 60);
     const secondsLeft = seconds % 60;
     return String(minutes).padStart(2, "0") + ":" + String(secondsLeft).padStart(2, "0");
 }
 
+//updates the remaining time and when the session is complete
 function countdown() {
     if (timerStatus !== "running") {
         return;
@@ -42,6 +45,7 @@ function countdown() {
     }
 }
 
+//starts the timer and the current session if focused
 function startTimer() {
     if (timerStatus !== "idle") {
         return;
@@ -62,6 +66,7 @@ function startTimer() {
     timerInterval = setInterval(countdown, 200);
 }
 
+//pauses the timer and saves the remaining time
 function pauseTimer() {
     if (timerStatus !== "running") {
         return;
@@ -79,6 +84,7 @@ function pauseTimer() {
     console.log("Timer paused at: " + formatTime(remainingTime));
 }
 
+//resumes the timer from where it was paused 
 function resumeTimer() {
     if (timerStatus !== "paused") {
         return;
@@ -91,6 +97,7 @@ function resumeTimer() {
     timerInterval = setInterval(countdown, 200);
 }
 
+//stops the session and resets the timer to the modes default time 
 function stopTimer() {
     const stoppedTime = formatTime(remainingTime);
     clearInterval(timerInterval);
@@ -104,11 +111,13 @@ function stopTimer() {
     console.log("Timer reset to: " + formatTime(remainingTime));
 }
 
+//resets the timer and does not record the session as complete
 function resetTimer() {
     stopTimer();
     console.log("Timer reset!");
 }
 
+//switches between focus, short break, long break modes
 function switchMode() {
     if (currentMode === "focus") {
         completedCycles++;
@@ -126,6 +135,7 @@ function switchMode() {
     console.log("Timer reset to: " + formatTime(remainingTime));
 }
 
+//validates and updates the cucstomized timer 
 function updateTimerSettings(focus, shortBreak, longBreak) {
     if (timerStatus !== "idle") {
         throw new Error("stop the timer before changing settings.");
@@ -146,6 +156,7 @@ function updateTimerSettings(focus, shortBreak, longBreak) {
     return timerSettings;
 }
 
+//records the completed focus session for productivity tracking 
 function recordSession() {
     if (currentMode !== "focus" || activeFocusSession === null || remainingTime !== 0) {
         return;
@@ -161,10 +172,12 @@ function recordSession() {
     console.log("Focus session recorded!");
 }
 
+//saves the users timer settings to local storage
 function saveTimerSettings() {
     localStorage.setItem("timerSettings", JSON.stringify(timerSettings));
 }
 
+//saves a completed session to local storage
 function saveSessions() {
     localStorage.setItem("sessions", JSON.stringify(sessions));
 }
