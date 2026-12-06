@@ -6,7 +6,7 @@ html, body {
 
 body {
     font-family: Arial, sans-serif;
-    background-color: #f2f2f2;
+    background-color: #d3d3d3;
 
     display: flex;
     justify-content: center;
@@ -15,7 +15,7 @@ body {
 
 .task-container {
     background-color: white;
-    padding: 30px;
+    padding: 50px;
     border: 1px solid #ccc;
     border-radius: 8px;
     width: 300px;
@@ -43,24 +43,26 @@ button {
     width: 100%;
     padding: 10px;
     margin-top: 20px;
-    background-color: #4CAF50;
+    background-color: #0288d1;
     color: white;
     border: none;
     cursor: pointer;
-    border-radius: 5px;
-}
-
-button:hover {
-    background-color: #45a049;
+    border-radius: 12px;
+    box-shadow: 0 8px 0 #0277bd;
 }
 
 a {
     display: block;
-    margin-top: 15px;
-    color: #4CAF50;
+    margin-top: 35px;
+    color: white;
+    background-color: #0288d1;
     text-decoration: none;
+    border-radius: 12px;
+    box-shadow: 0 8px 0 #0277bd;
 }
 
-a:hover {
-    text-decoration: underline;
+button:active, a:active {
+    box-shadow: none;
+    transform: translateY(8px);
+    transition: transform 0.15s, box-shadow 0.15s;
 }
