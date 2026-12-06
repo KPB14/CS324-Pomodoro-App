@@ -6,14 +6,14 @@ html, body {
 
 body {
     font-family: Arial, sans-serif;
-    background-color: #f2f2f2;
+    background-color: #d3d3d3;
 
     display: flex;
     justify-content: center;
     align-items: center;
 }
 
-.forgot-container {
+.login-container {
     background-color: white;
     padding: 30px;
     border: 1px solid #ccc;
@@ -44,23 +44,16 @@ button {
     width: 100%;
     padding: 10px;
     margin-top: 15px;
-    background-color: #4CAF50;
+    background-color: #0288d1;
     color: white;
     border: none;
     cursor: pointer;
+    border-radius: 12px;
+    box-shadow: 0 8px 0 #0277bd;
 }
 
-button:hover {
-    background-color: #45a049;
-}
-
-a {
-    display: block;
-    margin-top: 15px;
-    color: #4CAF50;
-    text-decoration: none;
-}
-
-a:hover {
-    text-decoration: underline;
+button:active {
+    box-shadow: none;
+    transform: translateY(8px);
+    transition: transform 0.15s, box-shadow 0.15s;
 }
