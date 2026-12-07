@@ -1,24 +1,23 @@
-
-html, body {
-    height: 100%;
-    margin: 0;
-}
+@import url("buttons.css");
 
 body {
-    font-family: Arial, sans-serif;
+    min-height: 100vh;
+    margin: 0;
+    display: grid;
+    place-items: center;
     background-color: #d3d3d3;
-
-    display: flex;
-    justify-content: center;
-    align-items: center;
+    font-family: Arial, sans-serif;
 }
 
-.login-container {
-    background-color: white;
+.login-container,
+.create-container,
+.forgot-container,
+.task-container {
+    width: 300px;
     padding: 30px;
     border: 1px solid #ccc;
     border-radius: 8px;
-    width: 300px;
+    background-color: white;
     text-align: center;
 }
 
@@ -30,30 +29,21 @@ form {
 
 label {
     margin-top: 10px;
-    text-align: center;
 }
 
-input {
-    width: 100%;
-    padding: 10px;
-    margin-top: 5px;
+input,
+select,
+form button {
     box-sizing: border-box;
-}
-
-button {
     width: 100%;
     padding: 10px;
-    margin-top: 15px;
-    background-color: #0288d1;
-    color: white;
-    border: none;
-    cursor: pointer;
-    border-radius: 12px;
-    box-shadow: 0 8px 0 #0277bd;
 }
 
-button:active {
-    box-shadow: none;
-    transform: translateY(8px);
-    transition: transform 0.15s, box-shadow 0.15s;
+input,
+select {
+    margin-top: 5px;
+}
+
+form button {
+    margin-top: 15px;
 }
