@@ -1,5 +1,7 @@
 //loads timer settings or uses default duration
-let timerSettings = JSON.parse(localStorage.getItem("timerSettings")) || {
+// Keep the standalone logic demo's storage separate from the signed-in page.
+const demoStorage = document.querySelector(".timer-grid") ? null : localStorage;
+let timerSettings = JSON.parse(demoStorage?.getItem("timerSettings") ?? "null") || {
     focus: 25,
     shortBreak: 5,
     longBreak: 15,
@@ -11,7 +13,7 @@ let remainingTime = timerSettings.focus * 60;
 let timerInterval = null;
 let timerStatus = "idle"; 
 let completedCycles = 0;
-let sessions = JSON.parse(localStorage.getItem("sessions")) || [];
+let sessions = JSON.parse(demoStorage?.getItem("sessions") ?? "null") || [];
 let activeFocusSession = null;
 let timerDeadline = null; 
 let pausedRemainingMs = null;
@@ -43,18 +45,21 @@ function countdown() {
         recordSession();
         switchMode();
     }
+    if (remainingTime !== previousTime || timerStatus === "idle") {
+        document.dispatchEvent(new Event("timerchange"));
+    }
 }
 
 //starts the timer and the current session if focused
-function startTimer() {
+function startTimer(task = typeof getSelectedTask === "function" ? getSelectedTask() : null) {
     if (timerStatus !== "idle") {
         return;
     }
 
     if (currentMode === "focus") {
         activeFocusSession = {
-            taskId: selectedTaskId?.id ?? null, 
-            taskTitle: selectedTaskId?.title ?? null,
+            taskId: task?.id ?? null,
+            taskTitle: task?.title ?? null,
             durationSeconds: remainingTime,
             startedAt: new Date().toISOString(),
         };
@@ -174,10 +179,10 @@ function recordSession() {
 
 //saves the users timer settings to local storage
 function saveTimerSettings() {
-    localStorage.setItem("timerSettings", JSON.stringify(timerSettings));
+    demoStorage?.setItem("timerSettings", JSON.stringify(timerSettings));
 }
 
 //saves a completed session to local storage
 function saveSessions() {
-    localStorage.setItem("sessions", JSON.stringify(sessions));
+    demoStorage?.setItem("sessions", JSON.stringify(sessions));
 }

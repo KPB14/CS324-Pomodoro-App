@@ -8,13 +8,14 @@ requireSignedInPage();
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Task Board</title>
-    <link rel="stylesheet" href="css/tasks.css">
+    <link rel="stylesheet" href="../CSS/tasks.css">
 </head>
 <body>
 
     <header>
         <h1>Task Board</h1>
-        <a href="addtask.html" class="add-task-btn">+ Add Task</a>
+        <a href="../API/logout.php">Log out</a>
+        <a href="addtask.php" class="add-task-btn">+ Add Task</a>
     </header>
 
     <div class="toolbar">
@@ -26,11 +27,13 @@ requireSignedInPage();
             <option value="dueDate">Due Date</option>
         </select>
 
-        <a href="timer.html" class="focus-btn" id="focusBtn">
+        <a href="timer.php" class="focus-btn" id="focusBtn">
             Start Focus Session
         </a>
     </div>
 
+    <p id="taskMessage" role="alert"></p>
+    <button id="retry" hidden>Reload board</button>
     <main class="board">
 
         <section class="column">
@@ -50,6 +53,7 @@ requireSignedInPage();
 
     </main>
 
-    <script src="js/tasks.js"></script>
+    <script src="../JS/taskApi.js"></script>
+    <script src="../JS/tasks.js"></script>
 </body>
 </html>

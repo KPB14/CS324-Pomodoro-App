@@ -1,13 +1,8 @@
-
-let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
-
+let tasks = [];
 const todo = document.getElementById("todo");
 const inprogress = document.getElementById("inprogress");
 const completed = document.getElementById("completed");
-
-function saveTasks() {
-    localStorage.setItem("tasks", JSON.stringify(tasks));
-}
+const message = document.getElementById("taskMessage");
 
 function renderTasks() {
     todo.innerHTML = "";
@@ -42,9 +37,10 @@ function renderTasks() {
         focusCheckbox.type = "checkbox";
         focusCheckbox.className = "focus-checkbox";
         focusCheckbox.checked = task.focus;
+        focusCheckbox.disabled = task.status === "completed";
 
         focusCheckbox.addEventListener("change", () => {
-            toggleFocus(task.id);
+            changeTask({action: focusCheckbox.checked ? "select" : "deselect", id: task.id});
         });
 
         const focusLabel = document.createElement("label");
@@ -68,7 +64,7 @@ function renderTasks() {
         const editButton = document.createElement("button");
         editButton.textContent = "Edit";
         editButton.addEventListener("click", () => {
-            editTask(task.id);
+            window.location.href = "addtask.php?id=" + encodeURIComponent(task.id);
         });
 
         const moveButton = document.createElement("button");
@@ -80,7 +76,8 @@ function renderTasks() {
         }
 
         moveButton.addEventListener("click", () => {
-            moveTask(task.id);
+            const next = {todo: "inprogress", inprogress: "completed", completed: "todo"};
+            changeTask({action: "status", id: task.id, status: next[task.status]});
         });
 
         const deleteButton = document.createElement("button");
@@ -88,14 +85,17 @@ function renderTasks() {
         deleteButton.className = "delete-btn";
 
         deleteButton.addEventListener("click", () => {
-            deleteTask(task.id);
+            if (confirm("Delete this task?")) changeTask({action: "delete", id: task.id});
         });
 
         buttons.append(editButton, moveButton, deleteButton);
 
+        const description = document.createElement("p");
+        description.textContent = task.description;
         card.append(
             focusLabel,
             title,
+            description,
             priority,
             dueDate,
             buttons
@@ -111,83 +111,27 @@ function renderTasks() {
     });
 }
 
-function editTask(id) {
-    let task = tasks.find(t => t.id === id);
-
-    let title = prompt("Edit task name:", task.title);
-
-    if (title === null || title.trim() === "") {
-        return;
-    }
-
-    let priority = prompt(
-        "Priority (Low, Medium, High):",
-        task.priority
-    );
-
-    if (!["Low", "Medium", "High"].includes(priority)) {
-        alert("Invalid priority.");
-        return;
-    }
-
-    let dueDate = prompt("Due date (YYYY-MM-DD):", task.dueDate);
-
-    if (dueDate === null) {
-        return;
-    }
-
-    task.title = title.trim();
-    task.priority = priority;
-    task.dueDate = dueDate;
-
-    saveTasks();
+async function refreshBoard() {
+    tasks = await taskRequest();
     renderTasks();
 }
 
-function deleteTask(id) {
-    tasks = tasks.filter(t => t.id !== id);
-
-    saveTasks();
-    renderTasks();
-}
-
-function moveTask(id) {
-    let task = tasks.find(t => t.id === id);
-
-    if (task.status === "todo") {
-        task.status = "inprogress";
-    } else if (task.status === "inprogress") {
-        task.status = "completed";
-        task.completedAt = new Date().toISOString();
-    } else {
-        task.status = "todo";
-        delete task.completedAt;
+async function changeTask(change) {
+    const board = document.querySelector(".board");
+    board.inert = true;
+    message.textContent = "";
+    try {
+        if (change) await taskRequest(change);
+        await refreshBoard();
+    } catch (error) {
+        renderTasks();
+        message.textContent = error.message;
+    } finally {
+        board.inert = false;
+        document.getElementById("retry").hidden = !message.textContent;
     }
-
-    saveTasks();
-    renderTasks();
 }
 
-function toggleFocus(id) {
-    let task = tasks.find(t => t.id === id);
-    task.focus = !task.focus;
-
-    saveTasks();
-    renderTasks();
-}
-
+document.getElementById("retry").onclick = () => changeTask();
 document.getElementById("sort").addEventListener("change", renderTasks);
-
-document.getElementById("focusBtn").addEventListener("click", function(event) {
-    let selectedTasks = tasks.filter(t => t.focus);
-
-    if (selectedTasks.length === 0) {
-        event.preventDefault();
-        alert("Select at least one task for your focus session.");
-        return;
-    }
-
-    localStorage.setItem("focusTasks", JSON.stringify(selectedTasks));
-});
-
-renderTasks();
+changeTask();
