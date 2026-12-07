@@ -35,17 +35,10 @@ if (strlen($email) > 100 || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
     loginError(401, $invalid);
 }
 
+require_once __DIR__ . '/db.php';
+require_once __DIR__ . '/session.php';
 try {
-    $dsn = getenv('DB_DSN');
-    $user = getenv('DB_USER');
-    $secret = getenv('DB_PASSWORD');
-    if (!$dsn || !$user || $secret === false) {
-        throw new RuntimeException('Missing database configuration');
-    }
-    $db = new PDO($dsn, $user, $secret, [
-        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-        PDO::ATTR_EMULATE_PREPARES => false,
-    ]);
+    $db = databaseConnection();
     $query = $db->prepare('SELECT users_id, password_hash FROM Users WHERE email = ?');
     $query->execute([$email]);
     $account = $query->fetch(PDO::FETCH_ASSOC);
@@ -55,13 +48,7 @@ try {
         loginError(401, $invalid);
     }
 
-    if (!session_start([
-        'use_strict_mode' => 1,
-        'use_only_cookies' => 1,
-        'cookie_httponly' => true,
-        'cookie_secure' => $https,
-        'cookie_samesite' => 'Lax',
-    ]) || !session_regenerate_id(true)) {
+    if (!startAppSession() || !session_regenerate_id(true)) {
         throw new RuntimeException('Session initialization failed');
     }
     $_SESSION = ['users_id' => (int) $account['users_id']];
@@ -72,5 +59,5 @@ try {
     loginError(503, 'Login is temporarily unavailable. Please try again later.');
 }
 
-header('Location: ../Pages/main.html', true, 303);
+header('Location: ../Pages/main.php', true, 303);
 exit;

@@ -1,21 +1,7 @@
-//loads previously saved data from LocalStorage
-const savedTaskData = JSON.parse(localStorage.getItem("tasks")) || {}; //stores all tasks
-
-let tasks = savedTaskData.tasks || []; //stores all tasks
-
-let nextTaskId = savedTaskData.nextTaskId || 1; //assigns ID to each task
-
-let selectedTaskId = savedTaskData.selectedTaskId ?? null; //stores selected task 
-
-//saves tasks and focus selection to localStorage
-function saveTaskData() {
-    const taskData = {
-        tasks: tasks,
-        nextTaskId: nextTaskId,
-        selectedTaskId: selectedTaskId
-    };
-    localStorage.setItem("tasks", JSON.stringify(taskData));
-}
+// Standalone logic-test.html fixtures, scoped to this page load.
+let tasks = [];
+let nextTaskId = 1;
+let selectedTaskId = null;
 
 //creates a new task based on user input 
 function createTask(title, description = "", priority = "Medium", dueDate = null) {
@@ -45,7 +31,6 @@ function createTask(title, description = "", priority = "Medium", dueDate = null
 
     nextTaskId++;
 
-    saveTaskData();
 
     return newTask;
 }
@@ -74,7 +59,6 @@ function editTask(id, title, description, priority, dueDate) {
     task.priority = priority;
     task.dueDate = dueDate;
 
-    saveTaskData();
 
     return task;
 }
@@ -97,7 +81,6 @@ function deleteTask(id) {
         selectedTaskId = null;
     }
 
-    saveTaskData();
 
     return true;
 }
@@ -121,7 +104,6 @@ function completeTask(id) {
         selectedTaskId = null;
     }
 
-    saveTaskData();
     return task;
 }
 
@@ -136,7 +118,6 @@ function reopenTask(id) {
     task.status = "todo";
     task.completedAt = null;
 
-    saveTaskData();
 
     return task;
 }
@@ -180,7 +161,6 @@ function selectTask(id) {
     task.focus = true;
     selectedTaskId = id;
 
-    saveTaskData();
     return task;
 }
 //clears the current focus task
@@ -213,6 +193,5 @@ function validateDueDate(dueDate) {
         throw new Error("Invalid due date."); 
     }
 
-    saveTaskData();
     return dueDate;
 }

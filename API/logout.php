@@ -11,25 +11,8 @@ if ($method !== 'GET' && $method !== 'POST') {
     exit;
 }
 
-if (!isset($_COOKIE[session_name()])) {
-    header('Location: ../Pages/login.html', true, 303);
-    exit;
-}
-
-if (!session_start([
-    'use_strict_mode' => 1,
-    'use_only_cookies' => 1,
-    'cookie_httponly' => true,
-    'cookie_secure' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
-    'cookie_samesite' => 'Lax',
-])) {
-    http_response_code(503);
-    exit('Unable to open your session. Please try again.');
-}
-if (!isset($_SESSION['users_id'])) {
-    header('Location: ../Pages/login.html', true, 303);
-    exit;
-}
+require_once __DIR__ . '/session.php';
+requireSignedInPage();
 
 if ($method === 'POST') {
     $token = $_POST['token'] ?? null;
@@ -67,7 +50,7 @@ $_SESSION['logout_token'] ??= bin2hex(random_bytes(32));
         <form method="post" action="logout.php">
             <input type="hidden" name="token" value="<?= htmlspecialchars($_SESSION['logout_token'], ENT_QUOTES, 'UTF-8') ?>">
             <button type="submit">Log out</button>
-            <a href="../Pages/main.html">Cancel</a>
+            <a href="../Pages/main.php">Cancel</a>
         </form>
     </main>
 </body>

@@ -1,0 +1,48 @@
+<?php
+require_once __DIR__ . '/../API/session.php';
+requireSignedInPage();
+?>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Task</title>
+    <link rel="stylesheet" href="../CSS/addtask.css">
+</head>
+<body>
+
+    <div class="task-container">
+        <h1>Add Task</h1>
+        <a href="../API/logout.php">Log out</a>
+
+        <p id="taskMessage" role="alert"></p>
+        <form id="taskForm" method="post">
+
+            <label for="title">Task Name:</label>
+            <input type="text" id="title" name="title" maxlength="100" required>
+
+            <label for="description">Description:</label>
+            <textarea id="description" name="description" maxlength="255"></textarea>
+
+            <label for="priority">Priority:</label>
+            <select id="priority" name="priority">
+                <option value="Low">Low</option>
+                <option value="Medium" selected>Medium</option>
+                <option value="High">High</option>
+            </select>
+
+            <label for="dueDate">Due Date:</label>
+            <input type="date" id="dueDate" name="dueDate">
+
+            <button type="submit">Create Task</button>
+
+        </form>
+
+        <a href="tasks.php">Cancel</a>
+    </div>
+
+    <script src="../JS/taskApi.js"></script>
+    <script src="../JS/addtask.js"></script>
+</body>
+</html>

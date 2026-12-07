@@ -24,6 +24,7 @@ CREATE TABLE Tasks (
 	priority ENUM('Low','Medium','High') ,
 	due_date DATETIME, 
 	is_completed BOOLEAN DEFAULT FALSE,
+	is_in_progress BOOLEAN NOT NULL DEFAULT FALSE,
 	created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
 	completed_at DATETIME DEFAULT NULL, 
 	focus_duration INT DEFAULT NULL,
