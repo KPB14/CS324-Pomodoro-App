@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/../API/session.php';
 requireSignedInPage();
+require_once __DIR__ . '/../API/timerSettings.php';
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -34,6 +35,15 @@ requireSignedInPage();
 
             <label for="dueDate">Due Date:</label>
             <input type="date" id="dueDate" name="dueDate">
+
+            <fieldset>
+                <legend>Custom timer (minutes)</legend>
+                <p>Leave a field blank to use your default.</p>
+                <?php foreach (TIMER_LABELS as $field => $label): ?>
+                <label for="<?= $field ?>"><?= $label ?></label>
+                <input type="number" id="<?= $field ?>" name="<?= $field ?>" min="1" max="2147483647" step="1">
+                <?php endforeach; ?>
+            </fieldset>
 
             <button type="submit" disabled>Create Task</button>
 

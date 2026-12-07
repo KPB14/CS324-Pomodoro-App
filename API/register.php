@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/db.php';
+require_once __DIR__ . '/password.php';
 header('Cache-Control: no-store');
 
 function registrationError(int $status, string $message): void
@@ -30,18 +31,13 @@ if ($first === '' || $last === '' || !preg_match('/\A.{1,50}\z/u', $displayName)
     registrationError(422, 'Enter a first and last name totaling at most 50 characters, including the space.');
 }
 $password = $_POST['password'] ?? null;
-if (!is_string($password) || !preg_match('/\A.{8}/us', $password)) {
-    registrationError(422, 'Enter a password of at least 8 characters.');
-}
-
-$algorithm = defined('PASSWORD_ARGON2ID') ? PASSWORD_ARGON2ID : PASSWORD_BCRYPT;
-if ($algorithm === PASSWORD_BCRYPT && (strlen($password) > 72 || strpos($password, "\0") !== false)) {
-    registrationError(422, 'Use a password of at most 72 bytes with no null characters.');
+if ($problem = passwordProblem($password)) {
+    registrationError(422, $problem);
 }
 
 try {
     $db = databaseConnection();
-    $hash = password_hash($password, $algorithm);
+    $hash = password_hash($password, passwordAlgorithm());
     if ($hash === false) {
         throw new RuntimeException('Password hashing failed');
     }

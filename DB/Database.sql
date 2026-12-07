@@ -1,5 +1,6 @@
 
 DROP TABLE IF EXISTS PasswordResetTokens;
+DROP TABLE IF EXISTS RememberTokens;
 DROP TABLE IF EXISTS UserSessions;
 DROP TABLE IF EXISTS UserSettings;
 DROP TABLE IF EXISTS Subtasks;
@@ -145,6 +146,14 @@ CREATE TABLE UserSessions (
 	FOREIGN KEY (subtask_id) 
 		REFERENCES Subtasks(subtask_id)
 		ON DELETE SET NULL
+);
+
+CREATE TABLE RememberTokens (
+    token_hash CHAR(64) PRIMARY KEY,
+    users_id INT NOT NULL,
+    expires_at DATETIME NOT NULL,
+    FOREIGN KEY (users_id) REFERENCES Users(users_id) ON DELETE CASCADE,
+    INDEX (expires_at)
 );
 
 CREATE TABLE PasswordResetTokens(

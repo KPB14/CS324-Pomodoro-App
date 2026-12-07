@@ -21,6 +21,13 @@ if ($method === 'POST') {
         http_response_code(403);
         exit('Open the logout page again to confirm.');
     }
+    try {
+        databaseConnection()->prepare('DELETE FROM RememberTokens WHERE token_hash=?')->execute([$_SESSION['remember_hash']]);
+    } catch (Throwable $error) {
+        http_response_code(503);
+        exit('Unable to end your session. Please try again.');
+    }
+    rememberCookie('', 1);
     $cookie = session_get_cookie_params();
     $_SESSION = [];
     if (!session_destroy()) {

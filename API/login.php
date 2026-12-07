@@ -48,10 +48,19 @@ try {
         loginError(401, $invalid);
     }
 
-    if (!startAppSession() || !session_regenerate_id(true)) {
+    if (!startAppSession()) {
         throw new RuntimeException('Session initialization failed');
     }
-    $_SESSION = ['users_id' => (int) $account['users_id']];
+    // Serialize token issuance with password changes after verification.
+    $db->beginTransaction();
+    $check = $db->prepare('SELECT password_hash FROM Users WHERE users_id=? FOR UPDATE');
+    $check->execute([$account['users_id']]);
+    if ($check->fetchColumn() !== $hash) {
+        $db->rollBack();
+        loginError(401, $invalid);
+    }
+    establishLogin($db, (int)$account['users_id']);
+    $db->commit();
     if (!session_write_close()) {
         throw new RuntimeException('Session write failed');
     }

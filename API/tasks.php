@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/session.php';
+require_once __DIR__ . '/timerSettings.php';
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
 
@@ -13,7 +14,7 @@ function taskError(int $status, string $message): void
     exit;
 }
 
-if (!isset($_COOKIE[session_name()]) || !startAppSession() || !isset($_SESSION['users_id'])) {
+if (!authenticatedUser()) {
     taskError(401, 'Please sign in again.');
 }
 $owner = $_SESSION['users_id'];
@@ -55,6 +56,7 @@ try {
     if ($method === 'GET') {
         $query = $db->prepare("SELECT t.task_id AS id, t.title, t.description,
             COALESCE(t.priority, 'Medium') AS priority, DATE(t.due_date) AS dueDate,
+            t.focus_duration, t.short_break_duration, t.long_break_duration,
             CASE WHEN t.is_completed THEN 'completed' WHEN t.is_in_progress THEN 'inprogress' ELSE 'todo' END AS status,
             COALESCE(s.current_task_id = t.task_id, 0) AS focus
             FROM Tasks t LEFT JOIN UserSettings s ON s.users_id = t.users_id
@@ -74,10 +76,20 @@ try {
     $action = $data['action'] ?? '';
     if ($action === 'create' || $action === 'edit') {
         $fields = taskFields($data);
+        $durations = [];
+        foreach (TIMER_DEFAULTS as $field => $_) {
+            if ($action === 'create' || array_key_exists($field, $data)) {
+                try {
+                    $durations[$field] = timerMinutes($data[$field] ?? null, true);
+                } catch (InvalidArgumentException $error) {
+                    taskError(422, TIMER_LABELS[$field] . ': ' . $error->getMessage());
+                }
+            }
+        }
     }
     if ($action === 'create') {
-        $query = $db->prepare('INSERT INTO Tasks (title, description, priority, due_date, users_id) VALUES (?, ?, ?, ?, ?)');
-        $query->execute(array_merge($fields, [$owner]));
+        $query = $db->prepare('INSERT INTO Tasks (title, description, priority, due_date, focus_duration, short_break_duration, long_break_duration, users_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?)');
+        $query->execute(array_merge($fields, array_values($durations), [$owner]));
         http_response_code(201);
         echo json_encode(['id' => (int)$db->lastInsertId()]);
         exit;
@@ -95,8 +107,10 @@ try {
         taskError(404, 'Task no longer available.');
     }
     if ($action === 'edit') {
-        $db->prepare('UPDATE Tasks SET title=?, description=?, priority=?, due_date=? WHERE users_id=? AND task_id=?')
-            ->execute(array_merge($fields, [$owner, $id]));
+        $updates = 'title=?, description=?, priority=?, due_date=?';
+        foreach (array_keys($durations) as $field) $updates .= ", $field=?";
+        $db->prepare("UPDATE Tasks SET $updates WHERE users_id=? AND task_id=?")
+            ->execute(array_merge($fields, array_values($durations), [$owner, $id]));
     } elseif ($action === 'delete') {
         $db->prepare('DELETE FROM Tasks WHERE users_id=? AND task_id=?')->execute([$owner, $id]);
     } elseif ($action === 'select') {

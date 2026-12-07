@@ -14,7 +14,7 @@ if ($path === '/') {
 $root = realpath(__DIR__);
 $file = realpath(__DIR__ . $path);
 $relative = $file === false ? '' : str_replace('\\', '/', substr($file, strlen($root)));
-$allowed = preg_match('~^/(?:index\.php|logic-test\.html|Pages/[^/]+\.(?:php|html)|API/(?:login|logout|register|tasks)\.php|CSS/[^/]+\.css|JS/[^/]+\.js)$~D', $relative);
+$allowed = preg_match('~^/(?:index\.php|logic-test\.html|Pages/[^/]+\.(?:php|html)|API/(?:login|logout|register|tasks|request-reset)\.php|CSS/[^/]+\.css|JS/[^/]+\.js)$~D', $relative);
 if ($file === false || !is_file($file) || !str_starts_with($file, $root . DIRECTORY_SEPARATOR) || !$allowed) {
     http_response_code(404);
     echo 'Not found';

@@ -14,6 +14,8 @@ requireSignedInPage();
 
     <header>
         <h2>Welcome!</h2>
+        <a href="profile.php">Profile</a>
+        <a href="settings.php">Timer settings</a>
         <a href="../API/logout.php">Log out</a>
     </header>
 
