@@ -1,0 +1,69 @@
+@import url("buttons.css");
+
+body {
+    margin: 0;
+    padding: 30px;
+    background-color: #d3d3d3;
+    font-family: Arial, sans-serif;
+}
+
+main {
+    max-width: 900px;
+    margin: 0 auto;
+}
+
+header,
+nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 15px;
+}
+
+header {
+    justify-content: space-between;
+}
+
+.dashboard-btn {
+    display: inline-block;
+    padding: 10px 15px;
+}
+
+.metrics {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+    gap: 15px;
+}
+
+.metrics > div,
+table {
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    background-color: white;
+}
+
+.metrics > div {
+    padding: 15px;
+}
+
+dd {
+    margin: 8px 0 0;
+    color: #0277bd;
+    font-size: 1.5rem;
+    font-weight: bold;
+}
+
+table {
+    width: 100%;
+    border-spacing: 0;
+    text-align: left;
+}
+
+th,
+td {
+    padding: 10px 15px;
+}
+
+td {
+    border-top: 1px solid #ccc;
+}
