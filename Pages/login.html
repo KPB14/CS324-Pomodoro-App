@@ -3,19 +3,19 @@
 <head>
     <meta charset="UTF-8">
     <title>Login</title>
-    <link rel="stylesheet" href="css/login.css">
+    <link rel="stylesheet" href="../CSS/login.css">
 </head>
 <body>
 
     <div class="login-container">
         <h2>Welcome! Please log in.</h2>
 
-        <form>
+        <form action="../API/login.php" method="post">
             <label for="email">Email:</label>
-            <input type="text" id="username" name="username">
+            <input type="email" id="email" name="email" autocomplete="username" maxlength="100" required>
 
             <label for="password">Password:</label>
-            <input type="password" id="password" name="password">
+            <input type="password" id="password" name="password" autocomplete="current-password" required>
 
             <button type="submit">Login</button>
         </form>
