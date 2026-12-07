@@ -1,3 +1,4 @@
+@import url("buttons.css");
 
 body {
     font-family: Arial, sans-serif;
@@ -12,22 +13,11 @@ header {
     align-items: center;
 }
 
-button, .add-task-btn, .focus-btn {
+button,
+.add-task-btn,
+.focus-btn {
     padding: 10px;
-    background-color: #0288d1;
-    color: white;
-    border: none;
-    cursor: pointer;
-    text-decoration: none;
     font-size: 14px;
-    border-radius: 12px;
-    box-shadow: 0 8px 0 #0277bd;
-}
-
-button:active, .add-task-btn:active, .focus-btn:active {
-    box-shadow: none;
-    transform: translateY(8px);
-    transition: transform 0.15s, box-shadow 0.15s;
 }
 
 .toolbar {
@@ -95,14 +85,6 @@ select {
     padding: 7px;
 }
 
-.delete-btn {
-    background-color: #f44336;
-}
-
-.delete-btn:hover {
-    background-color: #d32f2f;
-}
-
 .priority {
     font-weight: bold;
 }
@@ -133,7 +115,6 @@ select {
     }
 
     .column {
-        width: auto;
         flex: auto;
         width: 100%;
         box-sizing: border-box;
