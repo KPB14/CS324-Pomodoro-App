@@ -1,6 +1,6 @@
 //loads timer settings or uses default duration
 // Keep the standalone logic demo's storage separate from the signed-in page.
-const demoStorage = document.querySelector(".timer-grid") ? null : localStorage;
+const demoStorage = document.getElementById("timerConfig") ? null : localStorage;
 let timerSettings = JSON.parse(demoStorage?.getItem("timerSettings") ?? "null") || {
     focus: 25,
     shortBreak: 5,
@@ -15,6 +15,7 @@ let timerStatus = "idle";
 let completedCycles = 0;
 let sessions = JSON.parse(demoStorage?.getItem("sessions") ?? "null") || [];
 let activeFocusSession = null;
+let cycleTask = null;
 let timerDeadline = null; 
 let pausedRemainingMs = null;
 
@@ -36,7 +37,10 @@ function countdown() {
     if (remainingTime !== previousTime) {
         console.log(formatTime(remainingTime));
     }
-    if (remainingTime === 0) {
+    const finished = remainingTime === 0;
+    // Advance from each scheduled boundary, even after a suspended tab or navigation.
+    while (remainingTime === 0) {
+        const boundary = timerDeadline;
         clearInterval(timerInterval);
         timerInterval = null;
         timerDeadline = null;
@@ -44,29 +48,32 @@ function countdown() {
         console.log("session completed!");
         recordSession();
         switchMode();
+        startTimer(cycleTask, boundary);
+        remainingTime = Math.max(0, Math.ceil((timerDeadline - Date.now()) / 1000));
     }
-    if (remainingTime !== previousTime || timerStatus === "idle") {
+    if (remainingTime !== previousTime || finished) {
         document.dispatchEvent(new Event("timerchange"));
     }
 }
 
 //starts the timer and the current session if focused
-function startTimer(task = typeof getSelectedTask === "function" ? getSelectedTask() : null) {
+function startTimer(task = typeof getSelectedTask === "function" ? getSelectedTask() : null, startedAt = Date.now()) {
     if (timerStatus !== "idle") {
         return;
     }
 
+    cycleTask = task;
     if (currentMode === "focus") {
         activeFocusSession = {
             taskId: task?.id ?? null,
             taskTitle: task?.title ?? null,
             durationSeconds: remainingTime,
-            startedAt: new Date().toISOString(),
+            startedAt: new Date(startedAt).toISOString(),
         };
     }
 
     timerStatus = "running";
-    timerDeadline = Date.now() + remainingTime * 1000;
+    timerDeadline = startedAt + remainingTime * 1000;
     console.log(formatTime(remainingTime));
     timerInterval = setInterval(countdown, 200);
 }

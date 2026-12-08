@@ -1,26 +1,22 @@
-button,
-.task-container > a,
-.forgot-container > a,
-.timer-container > a,
-.add-task-btn,
-.focus-btn, .dashboard-btn {
+button {
     background-color: #0288d1;
     color: white;
     border: 0;
     border-radius: 12px;
     box-shadow: 0 8px 0 #0277bd;
     cursor: pointer;
-    text-decoration: none;
+    padding: 10px 16px;
+    font: inherit;
 }
 
-button:active,
-.task-container > a:active,
-.forgot-container > a:active,
-.timer-container > a:active,
-.add-task-btn:active,
-.focus-btn:active
-.dashboard-btn:active {
+button:enabled:active {
     box-shadow: none;
     transform: translateY(8px);
-    transition: transform 0.15s, box-shadow 0.15s;
 }
+
+button:disabled { opacity: .6; cursor: default; }
+
+form.nav-action { display: inline-flex; margin: 6px 3px; }
+form.nav-action button, form.logout-action button { width: auto; margin: 0; }
+body.has-logout { box-sizing: border-box; padding-top: 76px; }
+form.logout-action { position: absolute; top: 12px; right: 16px; margin: 0; z-index: 1; }

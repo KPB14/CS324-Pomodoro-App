@@ -1,31 +1,70 @@
-const focusPanel = document.getElementById("focus-timer");
-const breakPanel = document.getElementById("break-heading").closest("section");
-const {task: currentTask, effective} = JSON.parse(document.getElementById("timerConfig").textContent);
+const {task: currentTask, effective, scope} = JSON.parse(document.getElementById("timerConfig").textContent);
 updateTimerSettings(effective.focus_duration, effective.short_break_duration, effective.long_break_duration);
 
-function renderTimer() {
-    const breakMode = currentMode === "longBreak" ? "longBreak" : "shortBreak";
-    document.getElementById("break-heading").textContent = breakMode === "longBreak" ? "Long break" : "Short break";
-    for (const [panel, mode] of [[focusPanel, "focus"], [breakPanel, breakMode]]) {
-        const active = mode === currentMode;
-        const start = panel.querySelector(".start-pause");
-        panel.querySelector(".time-remaining").textContent = formatTime(active ? remainingTime : timerSettings[mode] * 60);
-        start.disabled = !active;
-        start.textContent = active && timerStatus === "running" ? "Pause" : active && timerStatus === "paused" ? "Resume" : "Start";
-        panel.querySelector(".stop").disabled = panel.querySelector(".reset").disabled = !active || timerStatus === "idle";
-        panel.querySelector(".timer-status").textContent = active ? {idle: "Ready", paused: "Paused", running: "Running"}[timerStatus] : "";
+const panel = document.querySelector(".timer-area");
+const start = panel.querySelector(".start-pause");
+const labels = {focus: "Focus", shortBreak: "Short break", longBreak: "Long break"};
+
+function saveTabTimer() {
+    try {
+        sessionStorage.setItem("pomodoro.timer", JSON.stringify({
+            scope, currentMode, timerStatus, completedCycles, timerDeadline, pausedRemainingMs,
+            durationSeconds: activeFocusSession?.durationSeconds
+        }));
+    } catch { /* The countdown still works when browser storage is unavailable. */ }
+}
+
+function restoreTabTimer() {
+    let saved;
+    try { saved = JSON.parse(sessionStorage.getItem("pomodoro.timer")); } catch { return; }
+    if (saved?.scope !== scope || !Object.hasOwn(labels, saved.currentMode)
+        || !["idle", "paused", "running"].includes(saved.timerStatus)
+        || !Number.isInteger(saved.completedCycles) || saved.completedCycles < 0 || saved.completedCycles > 3) return;
+
+    currentMode = saved.currentMode;
+    completedCycles = saved.completedCycles;
+    remainingTime = timerSettings[currentMode] * 60;
+    if (saved.timerStatus === "idle") return;
+
+    const paused = saved.timerStatus === "paused";
+    const time = paused ? saved.pausedRemainingMs : saved.timerDeadline;
+    if (!Number.isSafeInteger(time) || time <= 0) return;
+    timerStatus = saved.timerStatus;
+    cycleTask = currentTask;
+    if (currentMode === "focus") {
+        const duration = saved.durationSeconds || remainingTime;
+        activeFocusSession = {taskId: currentTask?.id ?? null, taskTitle: currentTask?.title ?? null,
+            durationSeconds: duration};
+    }
+    if (paused) {
+        pausedRemainingMs = time;
+        remainingTime = Math.ceil(time / 1000);
+    } else {
+        timerDeadline = time;
+        timerInterval = setInterval(countdown, 200);
+        countdown();
     }
 }
 
-for (const panel of [focusPanel, breakPanel]) {
-    panel.querySelector(".start-pause").onclick = () => {
-        if (timerStatus === "running") pauseTimer();
-        else if (timerStatus === "paused") resumeTimer();
-        else startTimer(currentTask);
-        renderTimer();
-    };
-    panel.querySelector(".stop").onclick = () => { stopTimer(); renderTimer(); };
-    panel.querySelector(".reset").onclick = () => { resetTimer(); renderTimer(); };
+function renderTimer() {
+    document.getElementById("timer-mode").textContent = labels[currentMode];
+    panel.querySelector(".time-remaining").textContent = formatTime(remainingTime);
+    start.textContent = {idle: "Start", running: "Pause", paused: "Resume"}[timerStatus];
+    panel.querySelector(".stop").disabled = panel.querySelector(".reset").disabled = timerStatus === "idle";
+    panel.querySelector(".timer-status").textContent = {idle: "Ready", paused: "Paused", running: "Running"}[timerStatus];
 }
+
+start.onclick = () => {
+    if (timerStatus === "running") pauseTimer();
+    else if (timerStatus === "paused") resumeTimer();
+    else startTimer(currentTask);
+    saveTabTimer();
+    renderTimer();
+};
+panel.querySelector(".stop").onclick = () => { stopTimer(); saveTabTimer(); renderTimer(); };
+panel.querySelector(".reset").onclick = () => { resetTimer(); saveTabTimer(); renderTimer(); };
+window.addEventListener("pagehide", saveTabTimer);
+window.addEventListener("pageshow", event => { if (event.persisted) location.reload(); });
 document.addEventListener("timerchange", renderTimer);
+restoreTabTimer();
 renderTimer();

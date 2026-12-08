@@ -19,22 +19,10 @@ body {
     text-align: center;
 }
 
-.timer-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
-    gap: 20px;
-}
-
 .timer-area {
     min-height: 250px;
     display: grid;
     place-items: center;
-}
-
-.timer-container > a {
-    display: inline-block;
-    margin-top: 15px;
-    padding: 10px 20px;
 }
 
 .timer-area strong {

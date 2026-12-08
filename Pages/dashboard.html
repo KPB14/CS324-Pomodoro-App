@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Productivity Dashboard</title>
-    <link rel="stylesheet" href="css/dashboard.css">
+    <link rel="stylesheet" href="../CSS/dashboard.css">
     <script src="js/statistics.js" defer></script>
     <script src="js/dashboard.js" defer></script>
 </head>
@@ -13,9 +13,9 @@
         <header>
             <h1>Productivity Dashboard</h1>
             <nav aria-label="Dashboard navigation">
-                <a href="main.html" class="dashboard-btn">Home</a>
-                <a href="timer.html" class="dashboard-btn">Focus Timer</a>
-                <a href="tasks.html" class="dashboard-btn">Tasks</a>
+                <form class="nav-action" method="get" action="main.php"><button type="submit" class="dashboard-btn">Home</button></form>
+                <form class="nav-action" method="get" action="timer.php"><button type="submit" class="dashboard-btn">Focus Timer</button></form>
+                <form class="nav-action" method="get" action="tasks.php"><button type="submit" class="dashboard-btn">Tasks</button></form>
             </nav>
         </header>
 

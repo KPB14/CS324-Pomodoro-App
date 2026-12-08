@@ -10,12 +10,13 @@ requireSignedInPage();
     <title>Task Board</title>
     <link rel="stylesheet" href="../CSS/tasks.css">
 </head>
-<body>
+<body class="has-logout">
+    <form class="logout-action" action="../API/logout.php" method="get"><button type="submit">Log out</button></form>
 
     <header>
         <h1>Task Board</h1>
-        <a href="../API/logout.php">Log out</a>
-        <a href="addtask.php" class="add-task-btn">+ Add Task</a>
+        
+        <form class="nav-action" method="get" action="addtask.php"><button type="submit" class="add-task-btn">+ Add Task</button></form>
     </header>
 
     <div class="toolbar">
@@ -27,9 +28,7 @@ requireSignedInPage();
             <option value="dueDate">Due Date</option>
         </select>
 
-        <a href="timer.php" class="focus-btn" id="focusBtn">
-            Start Focus Session
-        </a>
+        <form class="nav-action" method="get" action="timer.php"><button type="submit" class="focus-btn" id="focusBtn">Start Focus Session</button></form>
     </div>
 
     <p id="taskMessage" role="alert"></p>

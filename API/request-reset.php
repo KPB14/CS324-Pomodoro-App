@@ -34,6 +34,6 @@ try {
     error_log('Pomodoro reset request failed.');
 }
 ?>
-<!doctype html><html lang="en"><title>Password recovery</title>
+<!doctype html><html lang="en"><title>Password recovery</title><link rel="stylesheet" href="../CSS/buttons.css">
 <main><p>If that email is registered, check your inbox for a reset link.</p>
-<a href="../Pages/login.html">Return to login</a></main></html>
+<form class="nav-action" method="get" action="../Pages/login.html"><button type="submit">Return to login</button></form></main></html>

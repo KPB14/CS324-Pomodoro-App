@@ -9,9 +9,9 @@ function registrationError(int $status, string $message): void
 {
     http_response_code($status);
     header('Content-Type: text/html; charset=UTF-8');
-    echo '<!doctype html><html lang="en"><title>Create account</title><main><h1>Create account</h1><p>',
+    echo '<!doctype html><html lang="en"><title>Create account</title><link rel="stylesheet" href="../CSS/buttons.css"><main><h1>Create account</h1><p>',
         htmlspecialchars($message, ENT_QUOTES, 'UTF-8'),
-        '</p><a href="../Pages/create.html">Return to registration</a></main></html>';
+        '</p><form class="nav-action" method="get" action="../Pages/create.html"><button type="submit">Return to registration</button></form></main></html>';
     exit;
 }
 

@@ -50,15 +50,15 @@ $_SESSION['logout_token'] ??= bin2hex(random_bytes(32));
 ?>
 <!DOCTYPE html>
 <html lang="en">
-<head><meta charset="utf-8"><title>Log out</title></head>
+<head><meta charset="utf-8"><title>Log out</title><link rel="stylesheet" href="../CSS/buttons.css"></head>
 <body>
     <main>
         <h1>Log out?</h1>
         <form method="post" action="logout.php">
             <input type="hidden" name="token" value="<?= htmlspecialchars($_SESSION['logout_token'], ENT_QUOTES, 'UTF-8') ?>">
             <button type="submit">Log out</button>
-            <a href="../Pages/main.php">Cancel</a>
         </form>
+        <form class="nav-action" method="get" action="../Pages/main.php"><button type="submit">Cancel</button></form>
     </main>
 </body>
 </html>

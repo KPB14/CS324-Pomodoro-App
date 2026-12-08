@@ -10,13 +10,14 @@ requireSignedInPage();
     <title>Pomodoro Timer</title>
     <link rel="stylesheet" href="../CSS/main.css">
 </head>
-<body>
+<body class="has-logout">
+    <form class="logout-action" action="../API/logout.php" method="get"><button type="submit">Log out</button></form>
 
     <header>
         <h2>Welcome!</h2>
-        <a href="profile.php">Profile</a>
-        <a href="settings.php">Timer settings</a>
-        <a href="../API/logout.php">Log out</a>
+        <form class="nav-action" method="get" action="profile.php"><button type="submit">Profile</button></form>
+        <form class="nav-action" method="get" action="settings.php"><button type="submit">Timer settings</button></form>
+        
     </header>
 
     <main>
@@ -24,8 +25,8 @@ requireSignedInPage();
         <h2>Let's get started!</h2>
 
         <div class="buttons">
-            <a href="timer.php" class="button">Start Timer</a>
-            <a href="tasks.php" class="button">Tasks</a>
+            <form class="nav-action" method="get" action="timer.php"><button type="submit" class="button">Start Timer</button></form>
+            <form class="nav-action" method="get" action="tasks.php"><button type="submit" class="button">Tasks</button></form>
         </div>
     </main>
 

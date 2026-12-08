@@ -11,11 +11,12 @@ require_once __DIR__ . '/../API/timerSettings.php';
     <title>Add Task</title>
     <link rel="stylesheet" href="../CSS/addtask.css">
 </head>
-<body>
+<body class="has-logout">
+    <form class="logout-action" action="../API/logout.php" method="get"><button type="submit">Log out</button></form>
 
     <div class="task-container">
         <h1>Add Task</h1>
-        <a href="../API/logout.php">Log out</a>
+        
 
         <p id="taskMessage" role="alert"></p>
         <form id="taskForm" method="post">
@@ -49,7 +50,7 @@ require_once __DIR__ . '/../API/timerSettings.php';
 
         </form>
 
-        <a href="tasks.php">Cancel</a>
+        <form class="nav-action" method="get" action="tasks.php"><button type="submit">Cancel</button></form>
     </div>
 
     <script src="../JS/taskApi.js"></script>

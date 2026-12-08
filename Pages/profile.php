@@ -39,12 +39,13 @@ try {
 }
 ?>
 <!doctype html><html lang="en"><head><meta charset="UTF-8"><title>Profile</title>
-<link rel="stylesheet" href="../CSS/login.css"></head><body><main class="login-container">
+<link rel="stylesheet" href="../CSS/login.css"></head><body class="has-logout">
+    <form class="logout-action" action="../API/logout.php" method="get"><button type="submit">Log out</button></form><main class="login-container">
 <h1>Profile</h1><p role="status"><?= htmlspecialchars($message, ENT_QUOTES, 'UTF-8') ?></p>
 <form method="post">
     <input type="hidden" name="token" value="<?= $_SESSION['profile_token'] ?>">
     <label for="display_name">Display name</label>
     <input id="display_name" name="display_name" maxlength="50" required value="<?= htmlspecialchars($name, ENT_QUOTES, 'UTF-8') ?>">
     <button>Save display name</button>
-</form><a href="main.php">Home</a> · <a href="../API/logout.php">Log out</a>
+</form><form class="nav-action" method="get" action="main.php"><button type="submit">Home</button></form>
 </main></body></html>

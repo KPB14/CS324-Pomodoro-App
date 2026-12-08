@@ -49,7 +49,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <label for="password">New password</label>
     <input id="password" name="password" type="password" minlength="8" autocomplete="new-password" required>
     <button>Save new password</button>
-</form><a href="forgot.html">Request another link</a></main>
+</form><form class="nav-action" method="get" action="forgot.html"><button type="submit">Request another link</button></form></main>
 <script>
 if (location.hash) {
     document.getElementById('token').value = location.hash.slice(1);

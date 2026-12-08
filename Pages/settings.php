@@ -44,7 +44,8 @@ try {
 <html lang="en"><head>
     <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Timer settings</title><link rel="stylesheet" href="../CSS/login.css">
-</head><body><main class="login-container">
+</head><body class="has-logout">
+    <form class="logout-action" action="../API/logout.php" method="get"><button type="submit">Log out</button></form><main class="login-container">
     <h1>Timer settings</h1>
     <p>Default durations in minutes</p>
     <p role="status"><?= htmlspecialchars($message, ENT_QUOTES, 'UTF-8') ?></p>
@@ -57,5 +58,5 @@ try {
         <?php endforeach; ?>
         <button>Save defaults</button>
     </form>
-    <a href="timer.php">Timer</a> · <a href="main.php">Home</a> · <a href="../API/logout.php">Log out</a>
+    <form class="nav-action" method="get" action="timer.php"><button type="submit">Timer</button></form> <form class="nav-action" method="get" action="main.php"><button type="submit">Home</button></form>
 </main></body></html>
