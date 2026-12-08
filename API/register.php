@@ -47,6 +47,7 @@ try {
     if ($error instanceof PDOException && (int) ($error->errorInfo[1] ?? 0) === 1062) {
         registrationError(409, 'That email is already registered.');
     }
+    logAccountFailure('registration', $error);
     registrationError(503, 'Registration is temporarily unavailable. Please try again later.');
 }
 

@@ -65,6 +65,7 @@ try {
         throw new RuntimeException('Session write failed');
     }
 } catch (Throwable $error) {
+    logAccountFailure('login', $error);
     loginError(503, 'Login is temporarily unavailable. Please try again later.');
 }
 

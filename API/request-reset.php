@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 require_once __DIR__ . '/db.php';
+require_once __DIR__ . '/resetMail.php';
 header('Cache-Control: no-store');
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header('Allow: POST');
@@ -25,7 +26,7 @@ try {
         $db->prepare('INSERT INTO PasswordResetTokens (users_id,token_hash,expires_at) VALUES (?,?,UTC_TIMESTAMP()+INTERVAL 30 MINUTE)')
             ->execute([$account['users_id'], $hash]);
         $link = $base . '/Pages/reset.php#' . $token;
-        if (!@mail($account['email'], 'Reset your Pomodoro password', "Use this link within 30 minutes:\r\n" . $link)) {
+        if (!sendResetMail($account['email'], $link)) {
             error_log('Pomodoro reset email delivery failed.');
             $db->prepare('DELETE FROM PasswordResetTokens WHERE token_hash=?')->execute([$hash]);
         }
