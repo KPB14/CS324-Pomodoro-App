@@ -11,4 +11,5 @@ AI TOOLS USED:
 	- Locally Hosting: Was used to setup a local hosting environment to test deployment. Wrote a script to disable safeguard on local tests in order to test website pages without an account
 	- Testing: Was instructed to run edge-case tests on features, such as the timers, log in, log out, and account creation.  
 	- Detecting Security Critical Errors: Used to run security checks on logout.php and login.php. Fixed bug where tasks could be seen from other users logged in on the same browser. Ensured that even users with another users 			database ID could not pull data
-	- Webhost compat: Configured forgot password function to accept environment variables from the host website
+	- Webhost compatibility: Configured forgot password function to accept environment variables from the host website
+	
