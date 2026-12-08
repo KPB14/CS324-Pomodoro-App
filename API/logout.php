@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/feedbackPage.php';
 
 header('Cache-Control: no-store');
 header('Content-Security-Policy: frame-ancestors \'none\'; form-action \'self\'');
@@ -18,21 +19,18 @@ if ($method === 'POST') {
     $token = $_POST['token'] ?? null;
     if (!is_string($token) || !isset($_SESSION['logout_token'])
         || !hash_equals($_SESSION['logout_token'], $token)) {
-        http_response_code(403);
-        exit('Open the logout page again to confirm.');
+        showFeedbackPage(403, 'Log out', 'Open the logout page again to confirm.', 'logout.php', 'Return to logout');
     }
     try {
         databaseConnection()->prepare('DELETE FROM RememberTokens WHERE token_hash=?')->execute([$_SESSION['remember_hash']]);
     } catch (Throwable $error) {
-        http_response_code(503);
-        exit('Unable to end your session. Please try again.');
+        showFeedbackPage(503, 'Logout unavailable', 'Unable to end your session. Please try again.', 'logout.php', 'Try again');
     }
     rememberCookie('', 1);
     $cookie = session_get_cookie_params();
     $_SESSION = [];
     if (!session_destroy()) {
-        http_response_code(503);
-        exit('Unable to end your session. Please try again.');
+        showFeedbackPage(503, 'Logout unavailable', 'Unable to end your session. Please try again.', 'logout.php', 'Try again');
     }
     setcookie(session_name(), '', [
         'expires' => time() - 3600,
@@ -50,9 +48,14 @@ $_SESSION['logout_token'] ??= bin2hex(random_bytes(32));
 ?>
 <!DOCTYPE html>
 <html lang="en">
-<head><meta charset="utf-8"><title>Log out</title><link rel="stylesheet" href="../CSS/buttons.css"></head>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Log out</title>
+    <link rel="stylesheet" href="../CSS/login.css">
+</head>
 <body>
-    <main>
+    <main class="feedback-container">
         <h1>Log out?</h1>
         <form method="post" action="logout.php">
             <input type="hidden" name="token" value="<?= htmlspecialchars($_SESSION['logout_token'], ENT_QUOTES, 'UTF-8') ?>">

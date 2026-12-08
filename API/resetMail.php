@@ -8,10 +8,20 @@ function sendResetMail(string $recipient, string $link): bool
     $sender = getenv('GMAIL_SMTP_USER');
     $password = getenv('GMAIL_SMTP_APP_PASSWORD');
     if ($sender === false && $password === false) {
-        return @mail($recipient, $subject, $body);
+        $sent = @mail($recipient, $subject, $body);
+        if (!$sent) {
+            error_log('Pomodoro reset mail: PHP mail() failed; Gmail SMTP is not configured.');
+        }
+        return $sent;
     }
+    $password = preg_replace('/\s+/', '', (string)$password);
     if (!filter_var($sender, FILTER_VALIDATE_EMAIL) || !$password
         || !filter_var($recipient, FILTER_VALIDATE_EMAIL)) {
+        error_log('Pomodoro reset mail: Gmail SMTP settings or recipient address are invalid.');
+        return false;
+    }
+    if (!function_exists('curl_version') || !in_array('smtp', curl_version()['protocols'], true)) {
+        error_log('Pomodoro reset mail: this PHP runtime does not support cURL SMTP.');
         return false;
     }
 
@@ -46,6 +56,8 @@ function sendResetMail(string $recipient, string $link): bool
     $sent = curl_exec($smtp) !== false;
     if (!$sent) {
         error_log('Gmail SMTP failed (cURL error ' . curl_errno($smtp) . ').');
+    } else {
+        error_log('Pomodoro reset mail: Gmail SMTP accepted the message.');
     }
     return $sent;
 }

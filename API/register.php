@@ -2,17 +2,13 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/db.php';
+require_once __DIR__ . '/feedbackPage.php';
 require_once __DIR__ . '/password.php';
 header('Cache-Control: no-store');
 
 function registrationError(int $status, string $message): void
 {
-    http_response_code($status);
-    header('Content-Type: text/html; charset=UTF-8');
-    echo '<!doctype html><html lang="en"><title>Create account</title><link rel="stylesheet" href="../CSS/buttons.css"><main><h1>Create account</h1><p>',
-        htmlspecialchars($message, ENT_QUOTES, 'UTF-8'),
-        '</p><form class="nav-action" method="get" action="../Pages/create.html"><button type="submit">Return to registration</button></form></main></html>';
-    exit;
+    showFeedbackPage($status, 'Create account', $message, '../Pages/create.html', 'Return to registration');
 }
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {

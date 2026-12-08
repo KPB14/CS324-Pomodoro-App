@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 require_once __DIR__ . '/db.php';
+require_once __DIR__ . '/feedbackPage.php';
 require_once __DIR__ . '/resetMail.php';
 header('Cache-Control: no-store');
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
@@ -11,8 +12,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 $email = $_POST['email'] ?? '';
 $base = rtrim((string)getenv('APP_BASE_URL'), '/');
 if (!filter_var($base, FILTER_VALIDATE_URL) || !in_array(parse_url($base, PHP_URL_SCHEME), ['http', 'https'], true)) {
-    http_response_code(503);
-    exit('Password recovery is temporarily unavailable.');
+    showFeedbackPage(503, 'Password recovery unavailable', 'Please try again later.', '../Pages/forgot.html', 'Return to password recovery');
 }
 try {
     $db = databaseConnection();
@@ -32,9 +32,6 @@ try {
         }
     }
 } catch (Throwable $error) {
-    error_log('Pomodoro reset request failed.');
+    logAccountFailure('password reset', $error);
 }
-?>
-<!doctype html><html lang="en"><title>Password recovery</title><link rel="stylesheet" href="../CSS/buttons.css">
-<main><p>If that email is registered, check your inbox for a reset link.</p>
-<form class="nav-action" method="get" action="../Pages/login.html"><button type="submit">Return to login</button></form></main></html>
+showFeedbackPage(200, 'Check your inbox', 'If that email is registered, check your inbox for a reset link.', '../Pages/login.html', 'Return to login');

@@ -1,16 +1,12 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/feedbackPage.php';
 
 header('Cache-Control: no-store');
 
 function loginError(int $status, string $message): void
 {
-    http_response_code($status);
-    header('Content-Type: text/html; charset=UTF-8');
-    echo '<!doctype html><html lang="en"><title>Login</title><link rel="stylesheet" href="../CSS/buttons.css"><main><h1>Login</h1><p>',
-        htmlspecialchars($message, ENT_QUOTES, 'UTF-8'),
-        '</p><form class="nav-action" method="get" action="../Pages/login.html"><button type="submit">Return to login</button></form></main></html>';
-    exit;
+    showFeedbackPage($status, $status === 503 ? 'Login unavailable' : 'Login', $message, '../Pages/login.html', 'Return to login');
 }
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {

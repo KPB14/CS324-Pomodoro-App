@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 require_once __DIR__ . '/../API/session.php';
+require_once __DIR__ . '/../API/feedbackPage.php';
 require_once __DIR__ . '/../API/timerSettings.php';
 requireSignedInPage();
 $_SESSION['settings_token'] ??= bin2hex(random_bytes(32));
@@ -11,8 +12,7 @@ try {
     $values = loadTimerConfiguration($db, $owner)['defaults'];
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (!is_string($_POST['token'] ?? null) || !hash_equals($_SESSION['settings_token'], $_POST['token'])) {
-            http_response_code(403);
-            exit('Reopen settings and try again.');
+            showFeedbackPage(403, 'Timer settings', 'Reopen settings and try again.', 'settings.php', 'Return to settings');
         }
         foreach (TIMER_DEFAULTS as $field => $_) {
             $values[$field] = is_string($_POST[$field] ?? null) ? $_POST[$field] : '';
@@ -36,8 +36,7 @@ try {
     http_response_code(422);
     $message = TIMER_LABELS[$field] . ': ' . $error->getMessage();
 } catch (Throwable $error) {
-    http_response_code(503);
-    exit('Timer settings are unavailable. Please reload to try again.');
+    showFeedbackPage(503, 'Settings unavailable', 'Timer settings are unavailable. Please try again.', 'settings.php', 'Try again');
 }
 ?>
 <!doctype html>

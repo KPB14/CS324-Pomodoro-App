@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 require_once __DIR__ . '/../API/session.php';
+require_once __DIR__ . '/../API/feedbackPage.php';
 requireSignedInPage();
 $_SESSION['profile_token'] ??= bin2hex(random_bytes(32));
 $name = '';
@@ -11,8 +12,7 @@ try {
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $token = $_POST['token'] ?? null;
         if (!is_string($token) || !hash_equals($_SESSION['profile_token'], $token)) {
-            http_response_code(403);
-            exit('Reopen your profile and try again.');
+            showFeedbackPage(403, 'Profile', 'Reopen your profile and try again.', 'profile.php', 'Return to profile');
         }
         $name = is_string($_POST['display_name'] ?? null) ? trim($_POST['display_name']) : '';
         if (!preg_match('/\A.{1,50}\z/u', $name)) {
@@ -34,8 +34,7 @@ try {
         }
     }
 } catch (Throwable $failure) {
-    http_response_code(503);
-    exit('Profile temporarily unavailable.');
+    showFeedbackPage(503, 'Profile unavailable', 'Your profile is temporarily unavailable.', 'profile.php', 'Try again');
 }
 ?>
 <!doctype html><html lang="en"><head><meta charset="UTF-8"><title>Profile</title>

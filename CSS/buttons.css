@@ -17,6 +17,7 @@ button:enabled:active {
 button:disabled { opacity: .6; cursor: default; }
 
 form.nav-action { display: inline-flex; margin: 6px 3px; }
-form.nav-action button, form.logout-action button { width: auto; margin: 0; }
+form.nav-action button, form.logout-action button, form.back-action button { width: auto; margin: 0; }
 body.has-logout { box-sizing: border-box; padding-top: 76px; }
 form.logout-action { position: absolute; top: 12px; right: 16px; margin: 0; z-index: 1; }
+form.back-action { position: absolute; top: 12px; left: 16px; margin: 0; z-index: 1; }

@@ -12,6 +12,7 @@ require_once __DIR__ . '/../API/timerSettings.php';
     <link rel="stylesheet" href="../CSS/addtask.css">
 </head>
 <body class="has-logout">
+    <form class="back-action" action="tasks.php" method="get"><button type="submit">Back</button></form>
     <form class="logout-action" action="../API/logout.php" method="get"><button type="submit">Log out</button></form>
 
     <div class="task-container">

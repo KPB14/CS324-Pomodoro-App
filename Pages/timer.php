@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/../API/session.php';
+require_once __DIR__ . '/../API/feedbackPage.php';
 requireSignedInPage();
 require_once __DIR__ . '/../API/timerSettings.php';
 try {
@@ -7,8 +8,7 @@ try {
     $_SESSION['timer_scope'] ??= bin2hex(random_bytes(16));
     $config['scope'] = $_SESSION['timer_scope'];
 } catch (Throwable $error) {
-    http_response_code(503);
-    exit('Timer settings are unavailable. Please reload to try again.');
+    showFeedbackPage(503, 'Timer unavailable', 'Timer settings are unavailable. Please try again.', 'timer.php', 'Try again');
 }
 ?>
 <!DOCTYPE html>
@@ -40,6 +40,7 @@ try {
         </section>
 
         <form class="nav-action" method="get" action="tasks.php"><button type="submit">View Tasks</button></form>
+        <form class="nav-action" method="get" action="main.php"><button type="submit">Home</button></form>
         <form class="nav-action" method="get" action="settings.php"><button type="submit">Timer settings</button></form>
         
     </main>
