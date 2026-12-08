@@ -27,6 +27,7 @@ requireSignedInPage();
         <div class="buttons">
             <form class="nav-action" method="get" action="timer.php"><button type="submit" class="button">Start Timer</button></form>
             <form class="nav-action" method="get" action="tasks.php"><button type="submit" class="button">Tasks</button></form>
+            <form class="nav-action" method="get" action="dashboard.php"><button type="submit" class="button">Dashboard</button></form>
         </div>
     </main>
 
