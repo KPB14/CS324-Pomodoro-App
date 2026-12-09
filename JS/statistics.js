@@ -7,7 +7,7 @@ function isToday(timestamp) {
     const today = new Date();
     return date.toDateString() === today.toDateString();
 }
-
+ 
 //counts the number of focus sessions completed today 
 function countCompletedSessions() {
     return sessions.filter(session => isToday(session.completedAt)).length;
