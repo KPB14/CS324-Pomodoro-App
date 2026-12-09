@@ -1,0 +1,99 @@
+POMODORO APP TEST REPORT
+December 8, 2026
+
+Environment and results
+-----------------------
+Local application revision: 175c971, with the new test and documentation
+files in the working tree. Automated tests ran on the isolated QA app
+on port 8081 with Node.js 24.14.1, PHP 8.5.13 and MariaDB 10.11.19.
+Deployed checks ran in a fresh headless Edge profile against
+https://pomohelper.wasmer.app. The deployment commit was not independently
+verified.
+
+Automated: 7 passed, 0 failed, 0 skipped (5 unit and 2 integration).
+Deployed browser scenarios: 2 passed (S1 and S3).
+Additional email scenario: 1 not run (S2). Excluded from pass counts.
+See Test Guide.txt for the automated command and browser instructions.
+
+Traceability table
+------------------
+Test | Level       | BRS IDs                   | Outcome
+U1   | Unit        | 3.4, 3.6                  | Pass
+U2   | Unit        | 3.3                       | Pass
+U3   | Unit        | 3.1, 3.6                  | Pass
+U4   | Unit        | 1.1                       | Pass
+U5   | Unit        | Supports 3.2              | Pass
+I1   | Integration | 1.1–1.4, 2.1              | Pass
+I2   | Integration | 2.1, 2.2, 2.4, 4.2        | Pass (4.2 task metric only)
+S1   | System      | 1.2, 1.3, 2.1, 2.6, 3.1, 3.5 | Pass
+S2   | System      | 1.2, 1.5                  | Not run
+S3   | System      | 1.1, 1.2, 1.6             | Pass
+
+Expected and actual results
+---------------------------
+U1. Expected one completion at zero and automatic short-break start.
+Actual: At one second the count was zero. At zero it became one and the
+300-second short break was running.
+
+U2. Expected three short breaks then one long break.
+Actual: The simulated clock produced three short breaks followed by a
+900-second long break after the fourth completion.
+
+U3. Expected Stop and Reset to restore the mode duration without
+incrementing completions. Actual: Both restored 1500 seconds and an
+idle timer with zero completed sessions.
+
+U4. Expected seven-character passwords to fail and eight to pass.
+Actual: PHP returned the minimum-length error for seven and accepted eight.
+
+U5. Expected positive whole minutes to pass and a blank override to use
+the default. Actual: PHP accepted 25 and returned null for an optional
+blank. Zero, a fraction and a required blank were rejected.
+
+I1. Expected signup, login, session restoration, account isolation and
+logout revocation. Actual: Duplicate signup returned 409 and incorrect
+password returned 401. The persistent cookie restored a PHP session.
+A second account saw an empty list and received 404 when trying to edit
+the test task. The old cookies lost access to the board and task API
+after logout.
+
+I2. Expected edits to survive a fresh login and reopening to remove a
+task from today's completion total. Actual: Title and priority survived
+a fresh login. Counts were 0, then 1 after completion, still 1 after a
+repeat, 0 after reopening and 1 after re-completing.
+
+S1. Expected a task created and selected on Wasmer to appear on the
+timer, keep counting during same-tab navigation, and leave the board
+inaccessible after logout. Actual: The timer showed the selected test
+task and its 02:00 override. It returned at 01:57 after navigation.
+The test task was deleted and the board redirected to login after logout.
+
+S2. Expected a reset email to arrive, its link to change the password,
+and the old password and used link to be rejected. Actual: Not run in
+this pass because no test recipient inbox was available for inspection.
+Earlier team confirmation of email delivery does not cover this full
+scenario and is not counted here.
+
+S3. Expected a newly registered user to sign in, view and change their
+display name, and see the saved name after signing out and back in.
+Actual: The profile showed the registration name, showed a save
+confirmation, and displayed the updated name after a fresh login.
+
+Defects found and fixed
+-----------------------
+No application defects were found in the passing scenarios in this run.
+Earlier project tests identified these defects and fixes:
+
+- Login defaulted to GET and could put credentials in the URL. The form
+  was reconnected to the PHP POST endpoint. I1, S1 and S3 exercise it.
+- Shared browser storage could expose task data to another account.
+  Task storage moved to MySQL with session-based ownership. I1 verifies
+  separate accounts cannot list or edit each other's tasks.
+- Navigating away restarted the timer. Per-tab state and an absolute
+  deadline now preserve progress. S1 verifies the fix on Wasmer.
+- The dashboard showed placeholder task counts. Prepared, account-scoped
+  queries now count tasks that are still complete. I2 verifies that
+  reopening removes them from the count.
+
+Known scope limit: the timer does not write completed focus sessions to
+MySQL. U1–U3 verify timer behavior, and I2 verifies the task metric only.

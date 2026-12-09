@@ -1,0 +1,55 @@
+DATABASE SETUP
+
+The app uses MySQL-compatible SQL. The local reference server is
+MariaDB 10.11.19. DB/Database.sql contains the full schema for accounts,
+tasks, settings, focus sessions, persistent login, and password reset.
+
+Fresh local database
+--------------------
+1. Start MariaDB. Open an administrator client. For XAMPP on Windows:
+
+   & 'C:\xampp\mysql\bin\mysql.exe' --no-defaults --protocol=TCP -h 127.0.0.1 -P 3306 -u root -p
+
+   Use your actual administrator account if it differs. Enter its
+   password at the prompt. For an installation configured with a blank
+   local admin password, press Enter at the prompt.
+
+2. In the SQL prompt, create a fresh database and a dedicated app user.
+   Replace the password placeholder with a new, private local password.
+
+   CREATE DATABASE pomodoro_dev CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+   CREATE USER 'pomodoro_app'@'127.0.0.1' IDENTIFIED BY '<choose-a-local-password>';
+   GRANT SELECT, INSERT, UPDATE, DELETE ON pomodoro_dev.* TO 'pomodoro_app'@'127.0.0.1';
+   EXIT;
+
+   If the app user already exists, use its existing password or choose
+   a new username and update DB_USER. Do not reset a shared account.
+
+3. From the repository root in PowerShell, import as the administrator.
+
+   Get-Content -Raw .\DB\Database.sql | & 'C:\xampp\mysql\bin\mysql.exe' --no-defaults --protocol=TCP -h 127.0.0.1 -P 3306 -u root -p -D pomodoro_dev
+
+   The full schema drops and recreates existing tables in the selected
+   database. Use it only for a new or disposable empty database.
+
+4. Verify that the app account can read the schema.
+
+   & 'C:\xampp\mysql\bin\mysql.exe' --no-defaults --protocol=TCP -h 127.0.0.1 -P 3306 -u pomodoro_app -p -D pomodoro_dev -e 'SELECT users_id FROM Users LIMIT 0; SELECT users_id FROM RememberTokens LIMIT 0;'
+
+   No rows are expected. Continue with Local Setup.txt. There are no
+   seed scripts or default site credentials. Sign up through the UI.
+
+Upgrading an existing database
+-----------------------------
+Back up the database and inspect the current schema first. Apply only
+the missing migrations, in order, using a database administrator. The
+app account's normal permissions do not cover schema changes.
+
+   DB/migrations/001_task_progress.sql
+     Apply only if Tasks.is_in_progress is absent.
+   DB/migrations/002_remember_tokens.sql
+     Apply only if RememberTokens is absent.
+
+Use the same import command above with the migration file and the
+correct target database. A fresh Database.sql import already includes
+both changes. The migrations are intended to be applied once.

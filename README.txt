@@ -1,3 +1,6 @@
+Developer setup, database, testing, and deployment instructions are in documentation/.
+Start with documentation/Local Setup.txt.
+
 Sign-in persists on this browser for up to 30 days per login. Logout revokes
 that browser's credential. A password reset link expires after 30 minutes;
 a successful reset invalidates all of the user's links and signed-in devices.

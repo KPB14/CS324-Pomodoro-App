@@ -1,0 +1,84 @@
+BUILD AND TEST GUIDE
+
+Build
+-----
+Serve the PHP, HTML, CSS, and JavaScript from the source checkout.
+There is no build command or package installation step.
+
+Automated suite
+---------------
+Start the local app with a disposable MySQL database as described in
+Local Setup.txt and Database Setup.txt. Install Node.js 24 (tested with
+24.14.1). Run the full automated suite from the repository root:
+
+   node --test tests/unit.test.mjs tests/integration.test.mjs
+
+The default test URL is http://127.0.0.1:8080. To use a different local
+port, set POMODORO_TEST_URL before running the same command. For PHP
+outside the default XAMPP path on Windows or PATH on other systems, set
+POMODORO_TEST_PHP to the PHP executable. The integration tests accept
+only loopback URLs. They remove the test tasks but leave disposable
+accounts behind, so use a test database.
+
+For deployed system checks, repeat the task-to-timer flow (S1) and
+verify a profile name change after signing out and signing in (S3).
+The additional email reset check (S2) requires an inbox you can inspect.
+See Test Report.txt for expected and actual results and requirement IDs.
+
+Syntax checks
+-------------
+From the repository root in PowerShell:
+
+   Get-ChildItem -Recurse -File -Filter '*.php' | ForEach-Object {
+       & 'C:\xampp\php\php.exe' -l $_.FullName
+       if ($LASTEXITCODE -ne 0) { throw "PHP lint failed: $($_.FullName)" }
+   }
+
+Optional JavaScript check if Node.js is installed (tested with 24.14.1):
+
+   Get-ChildItem .\JS -File -Filter '*.js' | ForEach-Object {
+       node --check $_.FullName
+       if ($LASTEXITCODE -ne 0) { throw "JavaScript syntax check failed: $($_.FullName)" }
+   }
+
+Browser smoke test
+------------------
+Run the application as described in Local Setup.txt. Use disposable
+accounts and tasks in the local database.
+
+1. Open the site signed out. Try opening /Pages/tasks.php directly and
+   confirm it redirects to login. Register with a valid email and a
+   password of at least eight characters. Try the same email again and
+   check that duplicate registration is rejected.
+2. Confirm the wrong password is rejected. Sign in and refresh. Close
+   and reopen the browser in the same profile and confirm sign-in is
+   restored. Change the display name in Profile and confirm it persists.
+3. Create a task with a title, description, priority, and due date.
+   Edit it, refresh the board, and verify the changes. Test both sort
+   options and confirm that canceling deletion keeps the task.
+4. Open Dashboard before and after completing the task. The completed
+   task count for today should increase by one. Reopen the task and
+   confirm the count decreases. With a second account in a separate
+   browser profile, verify the first account's tasks do not appear.
+5. Set custom timer defaults, for example 2 minutes of focus, 1 minute
+   of short break, and 2 minutes of long break. Give a task a 1-minute
+   focus override and leave its breaks blank. Select it. Confirm the
+   single timer uses the task's focus duration and your default breaks.
+   Test Pause, Resume, Stop, and Reset. Navigate away and return in the
+   same tab. Verify the countdown continues, then verify a fresh tab
+   starts a fresh cycle. Let four focus periods finish and confirm the
+   fourth starts the long break. Clear the selection and verify the
+   timer uses your saved defaults.
+6. Log out. Revisit the board or dashboard directly. It should
+   redirect to login.
+7. With mail configured, request a password reset for a registered
+   inbox you control. Confirm the link uses your current host. Reset
+   the password, then check that the new password works and the old
+   password and used reset link are rejected. The generic confirmation
+   shown after requesting a reset is not proof of delivery.
+
+Dashboard scope
+---------------
+The dashboard reads completed tasks and any focus sessions already in
+the database. The current timer does not insert new focus sessions into
+UserSessions, so the focus totals can remain zero after a timed cycle.

@@ -1,0 +1,70 @@
+DEPLOYMENT GUIDE
+
+The submission host uses Wasmer Edge with a PHP deployment and a
+MySQL database. Use the app owner's Wasmer dashboard to create or
+update the deployment. Build and test locally first.
+
+1. In Wasmer, connect the GitHub repository KPB14/CS324-Pomodoro-App
+   to the app and select the submission branch, normally main. Deploy
+   as PHP with the repository root as the application source. The
+   entry point is index.php. PHP must execute the .php files and serve
+   the Pages, CSS and JS assets at their original paths and case.
+
+2. Attach a managed MySQL database to the Wasmer app, or configure a
+   reachable external MySQL database. A database on your own computer
+   at 127.0.0.1 is not reachable at that address from Wasmer.
+
+   For managed MySQL, the host provides DB_HOST, DB_PORT, DB_NAME,
+   DB_USERNAME and DB_PASSWORD. Remove stale DB_DSN overrides because
+   explicit DSNs take precedence. For an external database, configure
+   DB_DSN, DB_USER and DB_PASSWORD with that database's connection
+   details. Verify that the PHP runtime has PDO and pdo_mysql.
+
+3. Open the attached database via Wasmer's database tools or a MySQL
+   client with the connection details from its database settings.
+   Select the app database before importing. For an empty database,
+   import DB/Database.sql. For an existing installation, use the
+   applicable migrations in Database Setup.txt. Keep the DB scripts
+   in the submission repository and out of public URL routes.
+
+4. In the Wasmer app dashboard, open Settings > Environment Vars.
+   Set APP_BASE_URL to the app's public HTTPS origin, such as
+   https://pomohelper.wasmer.app for the existing deployment. Reset
+   links are generated from this value.
+
+   For Gmail sending, enable 2-Step Verification on the sender's
+   Google account and generate an App Password for the app. Set
+   GMAIL_SMTP_USER to the full sender address and enter the App
+   Password as GMAIL_SMTP_APP_PASSWORD directly in Wasmer. The PHP
+   runtime needs cURL with SMTP and TLS and outbound access to
+   smtp.gmail.com:587. Never commit or share the App Password.
+   Do not set DEV_TRUST_LOCAL_PROXY on Wasmer. That setting is for
+   the loopback Cloudflare development launcher only.
+
+5. Push the intended submission commit to the branch Wasmer tracks
+   and verify the deployment succeeds in the dashboard. After
+   changing environment settings, use Save and Redeploy. Check the
+   deployed revision in Wasmer, then open the public site and run
+   the browser smoke test in Test Guide.txt. Verify a reset reaches
+   a registered inbox and that the link opens the deployment.
+
+Troubleshooting
+---------------
+- Login or registration returns 503: Check the Wasmer logs, database
+  credentials, and schema. A missing Users table prevents signup.
+  A missing RememberTokens table can prevent a correct login.
+- Login returns 403: Open the deployed HTTPS site directly. PHP
+  must see the same scheme and hostname as the browser's Origin.
+- Reset email is missing: Verify the registered recipient and check
+  Spam and Wasmer logs. cURL error 67 means Gmail rejected SMTP
+  authentication. Check that the App Password belongs to the sender
+  account and redeploy after updating it.
+
+References
+----------
+https://docs.wasmer.io/edge/git/
+https://docs.wasmer.io/edge/guides/php/
+https://docs.wasmer.io/edge/learn/databases/
+https://docs.wasmer.io/edge/learn/secrets/
+https://docs.wasmer.io/edge/observability/logging/
+https://support.google.com/accounts/answer/185833

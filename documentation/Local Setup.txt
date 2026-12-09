@@ -1,0 +1,65 @@
+LOCAL SETUP
+
+1. Install Git and a Windows PHP/MySQL environment such as XAMPP. The
+   versions used for local testing were PHP 8.5.13, MariaDB 10.11.19,
+   PowerShell 7.6.9, and Git 2.45.1. These are reference versions, not
+   package pins. A current browser is needed for the JavaScript UI.
+   Node.js 24.14.1 was used for ad hoc checks only. No Composer packages,
+   npm install, Python environment, Docker, or frontend build is required.
+
+2. Clone the repository and open PowerShell at its root.
+
+   git clone https://github.com/KPB14/CS324-Pomodoro-App.git
+   Set-Location CS324-Pomodoro-App
+
+3. Start MySQL/MariaDB using the XAMPP Control Panel. Follow Database
+   Setup.txt to create the database, create its app user, and import the
+   schema. You can leave Apache stopped because PHP runs its own local
+   development server for this project.
+
+4. Verify the PHP executable and extensions. Adjust the path if needed.
+
+   & 'C:\xampp\php\php.exe' --version
+   & 'C:\xampp\php\php.exe' -m
+
+   Check for PDO, pdo_mysql, session, and filter. Gmail delivery also
+   needs cURL with SMTP and TLS support. The listed XAMPP PHP installation
+   includes curl and openssl.
+
+5. Set the variables and start the server in the same PowerShell window.
+   The DSN below matches the fresh database in Database Setup.txt.
+   Enter the app's database password only at the masked prompt.
+
+   $env:DB_DSN = 'mysql:host=127.0.0.1;port=3306;dbname=pomodoro_dev;charset=utf8mb4'
+   $env:DB_USER = 'pomodoro_app'
+   $secret = Read-Host 'Local database app password' -AsSecureString
+   $env:DB_PASSWORD = [System.Net.NetworkCredential]::new('', $secret).Password
+   Remove-Variable secret
+   $env:APP_BASE_URL = 'http://127.0.0.1:8080'
+   .\start-dev.ps1
+
+   If PowerShell blocks the launcher, an equivalent local run command is:
+
+   & 'C:\xampp\php\php.exe' -S 127.0.0.1:8080 -t . dev-router.php
+
+   Use the same terminal with the variables already set. If PHP is
+   installed elsewhere, pass -PhpPath to start-dev.ps1 or adjust the
+   direct command. Stop the development server with Ctrl+C.
+
+6. Open http://127.0.0.1:8080/ and create an account through the UI.
+   Use the same hostname and port throughout the test. A database
+   account and a Pomodoro website account are separate credentials.
+   Follow Test Guide.txt for smoke tests.
+
+Environment notes
+-----------------
+.env.example inventories the environment variables read by the app and tests.
+It is a reference only. PHP and start-dev.ps1 do not load .env files.
+Set real values in the process environment or in the hosting dashboard.
+Keep credentials and local configuration containing them out of Git.
+
+For local Gmail reset testing, follow the mail instructions in Deployment
+Guide.txt and set the two GMAIL_SMTP_* values in the launch shell before
+starting PHP. Set the App Password through a masked Read-Host prompt
+using the same conversion as for DB_PASSWORD. Use the local APP_BASE_URL
+when the recipient will open the reset link on the same machine.
