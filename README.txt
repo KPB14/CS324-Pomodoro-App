@@ -1,3 +1,44 @@
+The Pomodoro App is designed to help users manage tasks, and track their productivity. Users can organize their tasks, customize their timer settings, and review their productivity statistics. 
+
+Features: 
+Task Management 
+- create, edit, delete tasks
+- Assign and sort by priority and due dates
+- mark tasks as todo or completed
+
+Timer 
+- standard pomodoro timer of 25 min intervals with 5 min breaks, with a long break of 15 mins 
+- customizable timer durations
+- start, pause, resume, stop and reset controls
+
+Productivity Dashboard 
+- track completed sessions
+- track total focus time
+- track weekly productivity statistics
+
+User Account management
+- account registration
+
+How to Use: 
+Open the app and register for a new account or login with an existing account. Head to the task management page, create a new task or open a previously made task. Edit, complete, delete or reopen tasks as needed. Start a focus session using the timer controls to pause, stop, resume or reset as needed. Complete the session and take the break.
+
+Contribution: 
+Keaton: 
+- backend development 
+- database design and implementation
+- account management 
+
+Matthew: 
+- frontend development 
+- user interface design 
+- css styling 
+
+Megan: 
+- task management logic
+- productivity statistics
+- customizable timer 
+
+
 Developer setup, database, testing, and deployment instructions are in documentation/.
 Start with documentation/Local Setup.txt.
 
