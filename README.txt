@@ -38,6 +38,7 @@ Megan:
 - productivity statistics
 - customizable timer 
 
+Demo Video: https://drive.google.com/file/d/10_uZfehIcWmhgIVqP0wsgeiUW8bq5SUI/view?usp=sharing
 
 Developer setup, database, testing, and deployment instructions are in documentation/.
 Start with documentation/Local Setup.txt.
