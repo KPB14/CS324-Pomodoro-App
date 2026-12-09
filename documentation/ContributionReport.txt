@@ -1,0 +1,18 @@
+Matthew
+	-Frontend CSS and HTML, testing
+		https://github.com/KPB14/CS324-Pomodoro-App/commit/ec66569b831895c0ebb08566cdc4aca6871ebc1d
+		https://github.com/KPB14/CS324-Pomodoro-App/commit/9db12215d1b3c19568616117e02e0ea592d1c809
+		https://github.com/KPB14/CS324-Pomodoro-App/commit/ab4f7187e159623085c3c97d0e1bd886ed80491e
+
+Keaton
+	-Backend PHP & Security, Database, testing
+		https://github.com/KPB14/CS324-Pomodoro-App/commit/21d25df5ca5ecba7c3cac27ec386f181f3e7b182
+		https://github.com/KPB14/CS324-Pomodoro-App/commit/5ecd6c24720c69799ea8514c1c414f98152947d8
+		https://github.com/KPB14/CS324-Pomodoro-App/commit/0b85a97b49cf97eef3adfd93d31dc97a095b833d
+		
+
+Megan
+	-JavaScript feature logic, testing
+		https://github.com/KPB14/CS324-Pomodoro-App/commit/80f2c69a92de977a1a317fbbff10300e3586eff4
+		https://github.com/KPB14/CS324-Pomodoro-App/commit/f348b84b56e33020287326712ca81fb6073f06bd
+		https://github.com/KPB14/CS324-Pomodoro-App/commit/b24784a8b83b39981c0aa9fcbe95e7d09c9753a9

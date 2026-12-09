@@ -1,0 +1,242 @@
+POMODORO APP API DOCUMENTATION
+
+Base URLs
+---------
+Hosted: https://pomohelper.wasmer.app
+Local:  http://127.0.0.1:8080
+
+Paths start at the application root. Account forms and PHP pages return
+HTML or redirects. The task endpoint accepts and returns JSON as
+described below. Send account form bodies as
+application/x-www-form-urlencoded.
+
+Authentication and request conventions
+--------------------------------------
+Sign in through POST /API/login.php and retain the cookies it returns.
+The browser sends them with same-origin requests. The app validates the
+pomodoro_remember cookie against MySQL and restores the PHP session when
+needed. Persistent sign-in expires after 30 days. The server derives
+account ownership from the session. Requests do not supply a user ID.
+
+Protected pages redirect signed-out visitors to /Pages/login.html with
+303. The task API responds with 401 instead. An unavailable authentication
+service can return 503 before the requested handler runs.
+
+For form endpoints that require a token, load the indicated form first,
+then submit its hidden token field with the same cookies. Use the exact
+site origin for the login Origin header, including its scheme and port
+where applicable. Redirect locations may be sent as relative URLs.
+
+Account endpoints
+-----------------
+
+POST /API/register.php
+  Authentication: Public.
+  Request: email, first_name, last_name, password.
+  Validation: Email must be valid and at most 100 bytes. Both names are
+  required; their combined display name, including the separating space,
+  is limited to 50 characters. Password must be at least 8 characters.
+  When PHP uses bcrypt, the password is also limited to 72 bytes and may
+  not contain null characters.
+  Success: 303 to /Pages/login.html. No session is created.
+  Errors: 405 wrong method, 409 duplicate email, 422 invalid fields,
+  503 registration unavailable.
+
+POST /API/login.php
+  Authentication: Public. The Origin header must match the app's origin.
+  Request: email, password.
+  Success: 303 to /Pages/main.php. Sets the PHP session cookie and the
+  persistent sign-in cookie.
+  Errors: 401 invalid credentials (same response for unknown email and
+  wrong password), 403 origin mismatch, 405 wrong method, 503 login or
+  session service unavailable.
+
+GET /API/logout.php
+  Authentication: Signed-in session.
+  Request: No fields.
+  Success: 200 HTML confirmation form with a hidden token.
+  Errors: 303 to login when signed out, 503 authentication unavailable.
+
+POST /API/logout.php
+  Authentication: Signed-in session and token from the confirmation form.
+  Request: token.
+  Success: 303 to /Pages/login.html. Revokes this browser's persistent
+  sign-in, destroys the PHP session, and expires the cookies.
+  Errors: 303 to login when signed out, 403 missing or invalid token,
+  503 authentication or logout unavailable.
+  Methods other than GET and POST return 405.
+
+POST /API/request-reset.php
+  Authentication: Public.
+  Request: email.
+  Response: 200 HTML with the generic "Check your inbox" confirmation.
+  A matching account can receive a link with a token valid for 30 minutes.
+  The response is the same for an unknown address or a send failure.
+  It does not confirm delivery and never includes the reset token.
+  Errors: 405 wrong method, 503 invalid or missing APP_BASE_URL.
+
+GET /Pages/reset.php
+  Authentication: Public.
+  Request: Open the emailed URL of the form /Pages/reset.php#<token>.
+  The fragment is handled by the browser and copied into the form.
+  Response: 200 HTML password form. Token validity is checked on submit.
+
+POST /Pages/reset.php
+  Authentication: Valid, unexpired token from the reset email; no sign-in
+  cookie is required.
+  Request: token (64 lowercase hexadecimal characters), password (same
+  password rules as registration).
+  Success: 303 to /Pages/login.html. Updates the password and revokes
+  existing reset links and persistent sign-ins for that account.
+  Errors: 422 invalid, expired, or used token, or invalid password;
+  503 password recovery unavailable.
+
+Task API
+--------
+
+GET /API/tasks.php
+  Authentication: Signed-in session.
+  Request: No fields.
+  Success: 200 JSON array, ordered by task ID, or [] if empty.
+  Each item includes id, title, description, priority, dueDate, status,
+  focus, focus_duration, short_break_duration and long_break_duration.
+  Description, dueDate and timer overrides can be null. The focus field
+  is a boolean. Status is todo, inprogress or completed.
+
+  Example response:
+  [
+    {
+      "id": 12,
+      "title": "Review notes",
+      "description": null,
+      "priority": "High",
+      "dueDate": "2026-12-15",
+      "status": "todo",
+      "focus": false,
+      "focus_duration": 20,
+      "short_break_duration": null,
+      "long_break_duration": null
+    }
+  ]
+
+POST /API/tasks.php
+  Authentication: Signed-in session.
+  Headers: Content-Type: application/json and X-Task-Request: 1.
+  Request: A JSON object with an action. Supported actions:
+
+  create
+    Send the task fields below. No ID is required.
+    Returns 201 with JSON {"id":12}, using the new task's ID.
+    Example: {"action":"create","title":"Review notes","priority":"High"}
+
+  edit
+    Send id and the task fields below. This is a full update for title,
+    description, priority and dueDate. An omitted timer override keeps
+    its existing value; explicitly send null or "" to clear an override.
+    Returns 204 with no body.
+    Example: {"action":"edit","id":12,"title":"Review chapter 2",
+              "description":"Read pages 10–20","priority":"High",
+              "dueDate":"2026-12-15","focus_duration":20}
+
+  status
+    Send id and status (todo, inprogress, or completed).
+    Moving a completed task to todo reopens it and clears its completion
+    timestamp. Completing the selected task also clears focus selection.
+    Returns 204 with no body.
+    Example: {"action":"status","id":12,"status":"completed"}
+
+  select
+    Send id of an open task. Replaces any previous focus selection.
+    Returns 204 with no body.
+    Example: {"action":"select","id":12}
+
+  deselect
+    Send id of the task to clear. Clears the selection only if that
+    task is currently selected. Returns 204 with no body.
+    Example: {"action":"deselect","id":12}
+
+  delete
+    Send id. The browser asks for confirmation before sending this
+    request. Returns 204 with no body.
+    Example: {"action":"delete","id":12}
+
+  Task fields for create and edit:
+    title                Required, 1–100 characters after trimming.
+    description          Optional, up to 255 characters; defaults to "".
+    priority             Low, Medium or High; defaults to Medium.
+    dueDate              Real YYYY-MM-DD date, null or "" for none.
+    focus_duration       Optional positive whole minutes.
+    short_break_duration Optional positive whole minutes.
+    long_break_duration  Optional positive whole minutes.
+
+  Timer overrides use the account default when blank or null. Nonblank
+  durations must fit a signed 32-bit integer. The server verifies ownership
+  for every task operation. Task IDs must be positive integers.
+
+Task error responses
+  Handler errors are JSON objects such as {"error":"Task no longer available."}.
+  400 Invalid JSON request body, unsupported action, or invalid task ID.
+  401 Missing or invalid sign-in.
+  403 Missing or incorrect X-Task-Request header on a POST.
+  404 Task does not exist or belongs to another account.
+  405 Unsupported method.
+  409 Cannot select a completed task.
+  422 Invalid task fields, custom durations, or status.
+  503 Storage or authentication unavailable. Authentication failures
+      handled before the task endpoint can return a plain message instead.
+
+Profile and timer settings forms
+--------------------------------
+
+GET /Pages/profile.php
+  Authentication: Signed-in session.
+  Request: No fields.
+  Success: 200 HTML with current display name and hidden token.
+  Errors: 303 to login when signed out, 503 profile unavailable.
+
+POST /Pages/profile.php
+  Authentication: Same signed-in session and token from the GET form.
+  Request: token, display_name (1–50 characters after trimming).
+  Success: 303 back to /Pages/profile.php with a saved confirmation on GET.
+  Errors: 303 to login when signed out, 403 invalid token, 422 invalid
+  display name, 503 profile or authentication unavailable.
+
+GET /Pages/settings.php
+  Authentication: Signed-in session.
+  Request: No fields.
+  Success: 200 HTML with saved defaults (initially 25/5/15 minutes) and
+  a hidden token.
+  Errors: 303 to login when signed out, 503 settings unavailable.
+
+POST /Pages/settings.php
+  Authentication: Same signed-in session and token from the GET form.
+  Request: token, focus_duration, short_break_duration, long_break_duration.
+  Each duration is required and must be a positive whole number of minutes
+  that fits a signed 32-bit integer.
+  Success: 303 back to /Pages/settings.php with a saved confirmation on GET.
+  Errors: 303 to login when signed out, 403 invalid token, 422 invalid
+  duration, 503 settings or authentication unavailable.
+
+Read-only browser routes
+------------------------
+GET / redirects with 302 to /Pages/main.php. The login, registration,
+and forgot-password HTML pages are public form screens.
+
+The following GET routes require sign-in and redirect with 303 to login
+if signed out. A successful response is 200 HTML.
+
+  /Pages/main.php        Home navigation.
+  /Pages/tasks.php       Task board shell. Loads data from GET /API/tasks.php.
+  /Pages/addtask.php     Task form. Optional ?id=<task-id> enables edit mode.
+                         The browser loads account-owned data from the task
+                         API and submits changes there.
+  /Pages/timer.php       Embeds the current task and effective durations in
+                         the page. Each task override falls back independently
+                         to the user's default. Returns 503 if loading fails.
+  /Pages/dashboard.php   Reads daily task and focus totals, plus seven days
+                         of focus data, through prepared queries for the
+                         signed-in account. Returns 503 if loading fails.
+
+The dashboard and timer configuration are rendered by PHP rather than
+exposed through standalone JSON endpoints. The timer does not currently
+submit completed focus sessions to MySQL.
