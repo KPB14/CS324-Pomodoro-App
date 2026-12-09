@@ -21,7 +21,7 @@ try {
     <link rel="stylesheet" href="../CSS/timer.css">
     <script id="timerConfig" type="application/json"><?= json_encode($config, JSON_HEX_TAG | JSON_INVALID_UTF8_SUBSTITUTE) ?></script>
     <script src="../JS/timer.js?v=tab" defer></script>
-    <script src="../JS/timerPage.js?v=tab" defer></script>
+    <script src="../JS/timerPage.js?v=pause" defer></script>
 </head>
 <body class="has-logout">
     <form class="logout-action" action="../API/logout.php" method="get"><button type="submit">Log out</button></form>
@@ -33,8 +33,8 @@ try {
             <h2 id="timer-mode">Focus</h2>
             <p><strong class="time-remaining" role="timer" aria-labelledby="timer-mode"><?= sprintf('%02d:00', $config['effective']['focus_duration']) ?></strong></p>
             <div>
-                <button type="button" class="start-pause">Start</button>
-                <button type="button" class="stop">Stop</button>
+                <button type="button" class="start-resume">Start</button>
+                <button type="button" class="pause" disabled>Pause</button>
                 <button type="button" class="reset">Reset</button>
             </div>
             <p class="timer-status" role="status"></p>
