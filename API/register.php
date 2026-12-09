@@ -40,6 +40,7 @@ try {
     $insert = $db->prepare('INSERT INTO Users (email, display_name, password_hash) VALUES (?, ?, ?)');
     $insert->execute([$email, $displayName, $hash]);
 } catch (Throwable $error) {
+    // Translate duplicate-email database errors.
     if ($error instanceof PDOException && (int) ($error->errorInfo[1] ?? 0) === 1062) {
         registrationError(409, 'That email is already registered.');
     }

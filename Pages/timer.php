@@ -5,6 +5,7 @@ requireSignedInPage();
 require_once __DIR__ . '/../API/timerSettings.php';
 try {
     $config = loadTimerConfiguration(databaseConnection(), $_SESSION['users_id']);
+    // Bind saved timers to this session.
     $_SESSION['timer_scope'] ??= bin2hex(random_bytes(16));
     $config['scope'] = $_SESSION['timer_scope'];
 } catch (Throwable $error) {

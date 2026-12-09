@@ -20,6 +20,7 @@ try {
         foreach ($values as $field => $value) {
             $values[$field] = timerMinutes($value, false);
         }
+        // Save durations without changing task selection.
         $minutes = array_values($values);
         $db->prepare('INSERT INTO UserSettings (users_id, focus_duration, short_break_duration, long_break_duration)
             VALUES (?,?,?,?) ON DUPLICATE KEY UPDATE focus_duration=?, short_break_duration=?, long_break_duration=?')

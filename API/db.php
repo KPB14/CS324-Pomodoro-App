@@ -6,7 +6,7 @@ function databaseConnection(): PDO
     $dsn = getenv('DB_DSN');
     $user = getenv('DB_USER');
     $secret = getenv('DB_PASSWORD');
-    if (!$dsn) {
+    if (!$dsn) { // Explicit DSN takes precedence for local/external DB, without it the app currently builds a connection from the hosts managed database settings (currently wasmer)
         $host = getenv('DB_HOST');
         $name = getenv('DB_NAME');
         $port = getenv('DB_PORT') ?: '3306';

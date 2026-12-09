@@ -11,6 +11,7 @@ $path = rawurldecode(parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) ?: '/');
 if ($path === '/') {
     $path = '/index.php';
 }
+// Serve only allowlisted project routes.
 $root = realpath(__DIR__);
 $file = realpath(__DIR__ . $path);
 $relative = $file === false ? '' : str_replace('\\', '/', substr($file, strlen($root)));

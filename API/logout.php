@@ -21,11 +21,13 @@ if ($method === 'POST') {
         || !hash_equals($_SESSION['logout_token'], $token)) {
         showFeedbackPage(403, 'Log out', 'Open the logout page again to confirm.', 'logout.php', 'Return to logout');
     }
+    // Revoke persistent sign-in first.
     try {
         databaseConnection()->prepare('DELETE FROM RememberTokens WHERE token_hash=?')->execute([$_SESSION['remember_hash']]);
     } catch (Throwable $error) {
         showFeedbackPage(503, 'Logout unavailable', 'Unable to end your session. Please try again.', 'logout.php', 'Try again');
     }
+    // Clear the session and cookies.
     rememberCookie('', 1);
     $cookie = session_get_cookie_params();
     $_SESSION = [];

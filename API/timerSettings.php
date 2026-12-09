@@ -21,7 +21,7 @@ function loadTimerConfiguration(PDO $db, int $owner): array
         t.short_break_duration AS task_short_break_duration, t.long_break_duration AS task_long_break_duration
         FROM UserSettings s LEFT JOIN Tasks t ON t.task_id=s.current_task_id AND t.users_id=s.users_id AND t.is_completed=0
         WHERE s.users_id=?');
-    $query->execute([$owner]);
+    $query->execute([$owner]); // Each duration falls back idependently from task settings, to custom user settings, to the built in default
     $row = $query->fetch(PDO::FETCH_ASSOC) ?: [];
     foreach (TIMER_DEFAULTS as $field => $initial) {
         $defaults[$field] = (int)($row[$field] ?? $initial);

@@ -20,6 +20,7 @@ try {
     $query->execute([is_string($email) ? trim($email) : '']);
     $account = $query->fetch(PDO::FETCH_ASSOC);
     if ($account && filter_var($account['email'], FILTER_VALIDATE_EMAIL)) {
+        // Store only the token hash.
         $token = bin2hex(random_bytes(32));
         $hash = hash('sha256', $token);
         $db->prepare('DELETE FROM PasswordResetTokens WHERE expires_at <= UTC_TIMESTAMP()')->execute();
@@ -34,4 +35,5 @@ try {
 } catch (Throwable $error) {
     logAccountFailure('password reset', $error);
 }
+// Keep account existence private.
 showFeedbackPage(200, 'Check your inbox', 'If that email is registered, check your inbox for a reset link.', '../Pages/login.html', 'Return to login');

@@ -7,6 +7,7 @@ function sendResetMail(string $recipient, string $link): bool
     $body = "Use this link within 30 minutes:\r\n$link\r\n";
     $sender = getenv('GMAIL_SMTP_USER');
     $password = getenv('GMAIL_SMTP_APP_PASSWORD');
+    // Fall back to PHP mail.
     if ($sender === false && $password === false) {
         $sent = @mail($recipient, $subject, $body);
         if (!$sent) {
@@ -35,6 +36,7 @@ function sendResetMail(string $recipient, string $link): bool
         '',
         $body,
     ]);
+    // Stream the message to Gmail.
     $offset = 0;
     $smtp = curl_init('smtp://smtp.gmail.com:587');
     curl_setopt_array($smtp, [

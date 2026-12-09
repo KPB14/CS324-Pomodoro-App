@@ -53,6 +53,7 @@ function taskFields(array $data): array
 
 try {
     $db = databaseConnection();
+    // Load this account's task board.
     if ($method === 'GET') {
         $query = $db->prepare("SELECT t.task_id AS id, t.title, t.description,
             COALESCE(t.priority, 'Medium') AS priority, DATE(t.due_date) AS dueDate,
@@ -78,7 +79,7 @@ try {
         $fields = taskFields($data);
         $durations = [];
         foreach (TIMER_DEFAULTS as $field => $_) {
-            if ($action === 'create' || array_key_exists($field, $data)) {
+            if ($action === 'create' || array_key_exists($field, $data)) { // on edit, an omitted duration preserves existing override. a blank duration clears the override, so task will inherit default
                 try {
                     $durations[$field] = timerMinutes($data[$field] ?? null, true);
                 } catch (InvalidArgumentException $error) {
@@ -99,7 +100,7 @@ try {
         taskError(400, 'Invalid task operation.');
     }
     $db->beginTransaction();
-    $query = $db->prepare('SELECT is_completed FROM Tasks WHERE users_id = ? AND task_id = ? FOR UPDATE');
+    $query = $db->prepare('SELECT is_completed FROM Tasks WHERE users_id = ? AND task_id = ? FOR UPDATE'); // Selecting a task and completing it both lock the same row, so tasks cannot be selected for focus while another request is actively completing it
     $query->execute([$owner, $id]);
     $task = $query->fetch(PDO::FETCH_ASSOC);
     if (!$task) {
@@ -127,9 +128,10 @@ try {
             taskError(422, 'Invalid task status.');
         }
         $done = (int)($status === 'completed');
-        $db->prepare('UPDATE Tasks SET is_in_progress=?, is_completed=?, completed_at=IF(?,COALESCE(completed_at,CURRENT_TIMESTAMP),NULL)
+        $db->prepare('UPDATE Tasks SET is_in_progress=?, is_completed=?, completed_at=IF(?,COALESCE(completed_at,CURRENT_TIMESTAMP),NULL) -- Repeating completion preserves OG timestamp, reopening clears it so the task is not included in todays completed statistics
             WHERE users_id=? AND task_id=?')->execute([(int)($status === 'inprogress'), $done, $done, $owner, $id]);
     }
+    // Clear focus selection on completion.
     if ($action === 'deselect' || ($action === 'status' && $done)) {
         $db->prepare('UPDATE UserSettings SET current_task_id=NULL WHERE users_id=? AND current_task_id=?')->execute([$owner,$id]);
     }

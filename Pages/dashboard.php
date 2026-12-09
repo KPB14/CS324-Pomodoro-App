@@ -7,6 +7,7 @@ requireSignedInPage();
 try {
     $db = databaseConnection();
     $owner = $_SESSION['users_id'];
+    // Use the database's calendar day.
     $today = new DateTimeImmutable((string)$db->query('SELECT CURRENT_DATE')->fetchColumn());
     $weekStart = $today->modify('-6 days');
     $tomorrow = $today->modify('+1 day')->format('Y-m-d');
@@ -16,6 +17,7 @@ try {
     $tasks->execute([$owner, $today->format('Y-m-d'), $tomorrow]);
     $completedTasks = (int)$tasks->fetchColumn();
 
+    // Group focus sessions by day.
     $query = $db->prepare('SELECT DATE(completed_at) AS day, COUNT(*) AS sessions, SUM(duration_minutes) AS minutes
         FROM UserSessions WHERE users_id = ? AND completed_at >= ? AND completed_at < ?
         GROUP BY DATE(completed_at)');

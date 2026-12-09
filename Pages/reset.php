@@ -16,7 +16,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         try {
             $db = databaseConnection();
             $hash = hash('sha256', $token);
-            $db->beginTransaction();
+            $db->beginTransaction(); // row lock prevents two requests from redeeming same link. Password change and token revoke are committed together
             $query = $db->prepare('SELECT users_id FROM PasswordResetTokens WHERE token_hash=? AND expires_at > UTC_TIMESTAMP() FOR UPDATE');
             $query->execute([$hash]);
             $owner = $query->fetchColumn();
@@ -51,7 +51,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <button>Save new password</button>
 </form><form class="nav-action" method="get" action="forgot.html"><button type="submit">Request another link</button></form></main>
 <script>
-if (location.hash) {
+if (location.hash) { // token starts in the url fragment to keep it out of the initial http request, the form submits it via post when user saves a new password
     document.getElementById('token').value = location.hash.slice(1);
     history.replaceState(null, '', location.pathname);
 }

@@ -5,7 +5,7 @@ const panel = document.querySelector(".timer-area");
 const start = panel.querySelector(".start-pause");
 const labels = {focus: "Focus", shortBreak: "Short break", longBreak: "Long break"};
 
-function saveTabTimer() {
+function saveTabTimer() { // Tab storage prevents the timer from resetting when navigating. Session scope keeps a timer saved from one sign in from carrying over to another
     try {
         sessionStorage.setItem("pomodoro.timer", JSON.stringify({
             scope, currentMode, timerStatus, completedCycles, timerDeadline, pausedRemainingMs,

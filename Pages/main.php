@@ -1,4 +1,5 @@
 <?php
+// Import session management and verify user sign in
 require_once __DIR__ . '/../API/session.php';
 requireSignedInPage();
 ?>

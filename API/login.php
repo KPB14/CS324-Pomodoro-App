@@ -14,6 +14,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     loginError(405, 'Submit the login form to sign in.');
 }
 
+// Require same-origin login requests.
 $https = !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off';
 $origin = ($https ? 'https://' : 'http://') . $_SERVER['HTTP_HOST'];
 if (($_SERVER['HTTP_ORIGIN'] ?? '') !== $origin) {

@@ -13,6 +13,7 @@ function rememberCookie(string $value, int $expires): void
 
 function establishLogin(PDO $db, int $userId): void
 {
+    // Issue a fresh sign-in token.
     $token = bin2hex(random_bytes(32));
     $hash = hash('sha256', $token);
     if (!session_regenerate_id(true)) {
@@ -38,7 +39,7 @@ function authenticatedUser(): bool
     try {
         if (!startAppSession()) {
             throw new RuntimeException('Session unavailable');
-        }
+        }  // Checks persistent token on each protected request, so lgout and password reset will revoke access, even if the browser has a php session cookie 
         $hash = hash('sha256', $token);
         $query = databaseConnection()->prepare('SELECT users_id FROM RememberTokens WHERE token_hash=? AND expires_at > UTC_TIMESTAMP()');
         $query->execute([$hash]);
@@ -48,6 +49,7 @@ function authenticatedUser(): bool
             rememberCookie('', 1);
             return false;
         }
+        // Restore a missing or stale session.
         if (($_SESSION['remember_hash'] ?? '') !== $hash) {
             if (!session_regenerate_id(true)) {
                 throw new RuntimeException('Session rotation failed');
